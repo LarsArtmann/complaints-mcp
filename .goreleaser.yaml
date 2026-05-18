@@ -146,7 +146,6 @@ docker_manifests:
       - "ghcr.io/larsartmann/complaints-mcp:{{ .Tag }}-amd64"
       - "ghcr.io/larsartmann/complaints-mcp:{{ .Tag }}-arm64"
 
-
 nfpms:
   - id: default
     package_name: complaints-mcp
@@ -181,7 +180,6 @@ nix:
     install: |
       mkdir -p $out/bin
       cp -vr ./{binary} $out/bin/complaints-mcp
-
 
 scoops:
   - name: complaints-mcp
