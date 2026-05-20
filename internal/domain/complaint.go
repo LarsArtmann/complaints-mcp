@@ -13,6 +13,8 @@ import (
 // ComplaintBrand is the phantom type brand for ComplaintID.
 type ComplaintBrand struct{}
 
+func (ComplaintBrand) Name() string { return "Complaint" }
+
 // ComplaintID represents a unique complaint identifier using branded ID type.
 type ComplaintID = go-branded-id.ID[ComplaintBrand, string]
 
