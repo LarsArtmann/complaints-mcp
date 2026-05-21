@@ -65,13 +65,13 @@ func (s *ComplaintService) CreateComplaint(
 ) (*domain.Complaint, error) {
 	// Validate required fields
 	if agentName == "" {
-		return nil, fmt.Errorf("agentName=%q: %w", agentName, errors.New("agent name is required"))
+		return nil, fmt.Errorf("agentName=%q, taskDescription=%q, contextInfo=%q, missingInfo=%q, confusedBy=%q, futureWishes=%q, severity=%v: %w", agentName, taskDescription, contextInfo, missingInfo, confusedBy, futureWishes, severity, errors.New("agent name is required"))
 	}
 
 	if sessionName == "" {
 		return nil, fmt.Errorf(
-			"sessionName=%q: %w",
-			sessionName,
+			"agentName=%q, sessionName=%q, taskDescription=%q, contextInfo=%q, missingInfo=%q, confusedBy=%q, futureWishes=%q, severity=%v: %w",
+			agentName, sessionName, taskDescription, contextInfo, missingInfo, confusedBy, futureWishes, severity,
 			errors.New("session name is required"),
 		)
 	}
@@ -90,9 +90,8 @@ func (s *ComplaintService) CreateComplaint(
 
 	if projectName == "" {
 		return nil, fmt.Errorf(
-			"projectName=%q, workingDir=%q: %w",
-			projectName,
-			workingDir,
+			"agentName=%q, sessionName=%q, taskDescription=%q, contextInfo=%q, missingInfo=%q, confusedBy=%q, futureWishes=%q, severity=%v, projectName=%q, workingDir=%q: %w",
+			agentName, sessionName, taskDescription, contextInfo, missingInfo, confusedBy, futureWishes, severity, projectName, workingDir,
 			errors.New("project name is required (could not auto-detect from git)"),
 		)
 	}
