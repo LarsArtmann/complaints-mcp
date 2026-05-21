@@ -11,6 +11,7 @@ import (
 
 	"github.com/adrg/xdg"
 	"github.com/larsartmann/complaints-mcp/internal/types"
+	v2 "charm.land/log/v2"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 )

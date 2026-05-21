@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/gofrs/uuid"
-	"github.com/larsartmann/go-branded-id"
+	brandid "github.com/larsartmann/go-branded-id"
 )
 
 // ComplaintBrand is the phantom type brand for ComplaintID.
@@ -16,7 +16,7 @@ type ComplaintBrand struct{}
 func (ComplaintBrand) Name() string { return "Complaint" }
 
 // ComplaintID represents a unique complaint identifier using branded ID type.
-type ComplaintID = go-branded-id.ID[ComplaintBrand, string]
+type ComplaintID = brandid.ID[ComplaintBrand, string]
 
 // UUID v4 pattern for validation.
 var complaintIDPattern = regexp.MustCompile(
@@ -32,7 +32,7 @@ var complaintIDValidation = newIDValidation(
 func NewComplaintID() (ComplaintID, error) {
 	uuidValue, err := uuid.NewV4()
 	if err != nil {
-		return go-branded-id.NewID[ComplaintBrand](
+		return brandid.NewID[ComplaintBrand](
 				"",
 			), fmt.Errorf(
 				"failed to generate ComplaintID: %w",
@@ -40,17 +40,17 @@ func NewComplaintID() (ComplaintID, error) {
 			)
 	}
 
-	return go-branded-id.NewID[ComplaintBrand](uuidValue.String()), nil
+	return brandid.NewID[ComplaintBrand](uuidValue.String()), nil
 }
 
 // ParseComplaintID validates and creates a ComplaintID from string.
 func ParseComplaintID(s string) (ComplaintID, error) {
 	err := validateComplaintID(s)
 	if err != nil {
-		return go-branded-id.NewID[ComplaintBrand](""), fmt.Errorf("invalid ComplaintID: %w", err)
+		return brandid.NewID[ComplaintBrand](""), fmt.Errorf("invalid ComplaintID: %w", err)
 	}
 
-	return go-branded-id.NewID[ComplaintBrand](s), nil
+	return brandid.NewID[ComplaintBrand](s), nil
 }
 
 // MustParseComplaintID parses a ComplaintID from string, panicking on error.
@@ -170,7 +170,7 @@ func (c *Complaint) IsValid() bool {
 // Resolve marks a complaint as resolved.
 func (c *Complaint) Resolve(resolvedBy string) error {
 	if resolvedBy == "" {
-		return errors.New("resolver name cannot be empty")
+		return fmt.Errorf("resolvedBy=%q: %w", resolvedBy, errors.New("resolver name cannot be empty"))
 	}
 
 	// Idempotent: if already resolved, just update resolvedBy if different

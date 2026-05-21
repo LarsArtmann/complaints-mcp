@@ -29,7 +29,7 @@ func (r *FileRepository) findByPredicate(
 ) ([]*domain.Complaint, error) {
 	all, err := r.FindAll(ctx, defaultFindAllLimit, 0)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("limit=%v: %w", limit, err)
 	}
 
 	var filtered []*domain.Complaint
@@ -124,7 +124,7 @@ func (r *FileRepository) FindByID(
 	id domain.ComplaintID,
 ) (*domain.Complaint, error) {
 	if id.IsZero() {
-		return nil, errors.New("invalid ComplaintID: cannot be empty")
+		return nil, fmt.Errorf("invalid ComplaintID %v: cannot be empty: %w", id, errors.New("invalid ComplaintID"))
 	}
 
 	// Load from file
@@ -132,7 +132,7 @@ func (r *FileRepository) FindByID(
 
 	data, err := r.readFile(fileName)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("id=%v: %w", id, err)
 	}
 
 	var complaint domain.Complaint
@@ -150,7 +150,12 @@ func (r *FileRepository) FindAll(
 ) ([]*domain.Complaint, error) {
 	files, err := r.listComplaintFiles()
 	if err != nil {
-		return nil, fmt.Errorf("failed to list complaint files: %w", err)
+		return nil, fmt.Errorf(
+			"limit=%v, offset=%v: %w",
+			limit,
+			offset,
+			fmt.Errorf("failed to list complaint files: %w", err),
+		)
 	}
 
 	// Sort files by modification time (newest first)
@@ -213,7 +218,12 @@ func (r *FileRepository) FindBySeverity(
 ) ([]*domain.Complaint, error) {
 	all, err := r.FindAll(ctx, 1000, 0)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf(
+			"severity=%v, limit=%v: %w",
+			severity,
+			limit,
+			err,
+		)
 	}
 
 	var filtered []*domain.Complaint
@@ -238,7 +248,7 @@ func (r *FileRepository) FindUnresolved(
 ) ([]*domain.Complaint, error) {
 	all, err := r.FindAll(ctx, 1000, 0)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("limit=%v: %w", limit, err)
 	}
 
 	var unresolved []*domain.Complaint
@@ -276,7 +286,12 @@ func (r *FileRepository) Search(
 ) ([]*domain.Complaint, error) {
 	all, err := r.FindAll(ctx, 1000, 0)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf(
+			"query=%q, limit=%v: %w",
+			query,
+			limit,
+			err,
+		)
 	}
 
 	query = strings.ToLower(query)
@@ -330,7 +345,7 @@ func (r *FileRepository) GetFilePath(ctx context.Context, id domain.ComplaintID)
 func (r *FileRepository) GetDocsPath(ctx context.Context, id domain.ComplaintID) (string, error) {
 	complaint, err := r.FindByID(ctx, id)
 	if err != nil {
-		return "", err
+		return "", fmt.Errorf("id=%v: %w", id, err)
 	}
 
 	timestamp := complaint.Timestamp.Format("2006-01-02_15-04")
@@ -423,7 +438,7 @@ func (r *FileRepository) listComplaintFiles() ([]os.DirEntry, error) {
 func (r *FileRepository) writeFile(fileName string, data []byte) error {
 	err := os.MkdirAll(r.complaintsDir, 0o755)
 	if err != nil {
-		return err
+		return fmt.Errorf("fileName=%q: %w", fileName, err)
 	}
 
 	filePath := filepath.Join(r.complaintsDir, fileName)
@@ -500,7 +515,7 @@ func (r *SimpleCachedRepository) FindByID(
 	// Get from base repository
 	complaint, err := r.base.FindByID(ctx, id)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("id=%v: %w", id, err)
 	}
 
 	// Add to cache
@@ -623,7 +638,7 @@ func (r *SimpleCachedRepository) Delete(ctx context.Context, id domain.Complaint
 	// Delete from base repository
 	err := r.base.Delete(ctx, id)
 	if err != nil {
-		return err
+		return fmt.Errorf("id=%v: %w", id, err)
 	}
 
 	// Remove from cache

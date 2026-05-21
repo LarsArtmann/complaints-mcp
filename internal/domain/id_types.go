@@ -3,7 +3,7 @@ package domain
 import (
 	"regexp"
 
-	"github.com/larsartmann/go-branded-id"
+	brandid "github.com/larsartmann/go-branded-id"
 )
 
 type (
@@ -13,9 +13,9 @@ type (
 )
 
 type (
-	AgentID   = go-branded-id.ID[AgentBrand, string]
-	ProjectID = go-branded-id.ID[ProjectBrand, string]
-	SessionID = go-branded-id.ID[SessionBrand, string]
+	AgentID   = brandid.ID[AgentBrand, string]
+	ProjectID = brandid.ID[ProjectBrand, string]
+	SessionID = brandid.ID[SessionBrand, string]
 )
 
 type ComplaintIDField int

@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/larsartmann/go-branded-id"
+	brandid "github.com/larsartmann/go-branded-id"
 )
 
 const maxIDLength = 100
@@ -39,35 +39,35 @@ func (v idValidation) validate(s string) error {
 func newBrandedID[Brand any](
 	name string,
 	validation idValidation,
-) (go-branded-id.ID[Brand, string], error) {
+) (brandid.ID[Brand, string], error) {
 	trimmed := strings.TrimSpace(name)
 
 	err := validation.validate(trimmed)
 	if err != nil {
-		return go-branded-id.NewID[Brand](""), fmt.Errorf("invalid %s: %w", validation.typeName, err)
+		return brandid.NewID[Brand](""), fmt.Errorf("invalid %s: %w", validation.typeName, err)
 	}
 
-	return go-branded-id.NewID[Brand](trimmed), nil
+	return brandid.NewID[Brand](trimmed), nil
 }
 
 func parseBrandedID[Brand any](
 	s string,
 	validation idValidation,
-) (go-branded-id.ID[Brand, string], error) {
+) (brandid.ID[Brand, string], error) {
 	trimmed := strings.TrimSpace(s)
 	if trimmed == "" {
-		return go-branded-id.NewID[Brand](""), nil
+		return brandid.NewID[Brand](""), nil
 	}
 
 	err := validation.validate(trimmed)
 	if err != nil {
-		return go-branded-id.NewID[Brand](""), fmt.Errorf("invalid %s: %w", validation.typeName, err)
+		return brandid.NewID[Brand](""), fmt.Errorf("invalid %s: %w", validation.typeName, err)
 	}
 
-	return go-branded-id.NewID[Brand](trimmed), nil
+	return brandid.NewID[Brand](trimmed), nil
 }
 
-func mustParseBrandedID[Brand any](s string, validation idValidation) go-branded-id.ID[Brand, string] {
+func mustParseBrandedID[Brand any](s string, validation idValidation) brandid.ID[Brand, string] {
 	brandedID, err := parseBrandedID[Brand](s, validation)
 	if err != nil {
 		panic(fmt.Sprintf("invalid %s: %s", validation.typeName, err))
@@ -89,14 +89,14 @@ func ValidateProjectID(s string) error {
 }
 
 func ValidateOptionalID[Brand any](
-	brandedID go-branded-id.ID[Brand, string],
+	brandedID brandid.ID[Brand, string],
 	typeName string,
 	validateFn func(string) error,
 ) error {
 	if !brandedID.IsZero() {
 		err := validateFn(brandedID.Get())
 		if err != nil {
-			return fmt.Errorf("invalid %s: %w", typeName, err)
+			return fmt.Errorf("invalid %s brandedID=%v: %w", typeName, brandedID.Get(), err)
 		}
 	}
 

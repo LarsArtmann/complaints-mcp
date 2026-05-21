@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	v5 "github.com/go-git/go-git/v5"
 	"github.com/go-git/go-git/v5/plumbing"
 )
 
@@ -33,7 +34,11 @@ func NewGitDetector() *GitDetector {
 // Detect finds project information from a git repository at or above workingDir.
 func (d *GitDetector) Detect(ctx context.Context, workingDir string) (*ProjectInfo, error) {
 	if workingDir == "" {
-		return nil, errors.New("working directory cannot be empty")
+		return nil, fmt.Errorf(
+			"workingDir=%q: %w",
+			workingDir,
+			errors.New("working directory cannot be empty"),
+		)
 	}
 
 	// Open the repository - go-git handles walking up to find .git

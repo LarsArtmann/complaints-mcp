@@ -11,6 +11,7 @@ import (
 	"github.com/larsartmann/complaints-mcp/internal/projectdetect"
 	"github.com/larsartmann/complaints-mcp/internal/repo"
 	"github.com/larsartmann/complaints-mcp/internal/tracing"
+	v2 "charm.land/log/v2"
 )
 
 // ProjectDetector defines the interface for project detection.
@@ -64,11 +65,11 @@ func (s *ComplaintService) CreateComplaint(
 ) (*domain.Complaint, error) {
 	// Validate required fields
 	if agentName == "" {
-		return nil, errors.New("agent name is required")
+		return nil, fmt.Errorf("agentName=%q: %w", agentName, errors.New("agent name is required"))
 	}
 
 	if sessionName == "" {
-		return nil, errors.New("session name is required")
+		return nil, fmt.Errorf("sessionName=%q: %w", sessionName, errors.New("session name is required"))
 	}
 
 	// Auto-detect project if not provided
@@ -84,7 +85,7 @@ func (s *ComplaintService) CreateComplaint(
 	}
 
 	if projectName == "" {
-		return nil, errors.New("project name is required (could not auto-detect from git)")
+		return nil, fmt.Errorf("projectName=%q, workingDir=%q: %w", projectName, workingDir, errors.New("project name is required (could not auto-detect from git)"))
 	}
 
 	// Generate phantom type ID
@@ -96,17 +97,17 @@ func (s *ComplaintService) CreateComplaint(
 	// Parse phantom types from strings
 	agentID, err := domain.ParseAgentID(agentName)
 	if err != nil {
-		return nil, fmt.Errorf("invalid agent name: %w", err)
+		return nil, fmt.Errorf("agentName=%q: %w", agentName, err)
 	}
 
 	sessionID, err := domain.ParseSessionID(sessionName)
 	if err != nil {
-		return nil, fmt.Errorf("invalid session name: %w", err)
+		return nil, fmt.Errorf("sessionName=%q: %w", sessionName, err)
 	}
 
 	projectID, err := domain.ParseProjectID(projectName)
 	if err != nil {
-		return nil, fmt.Errorf("invalid project name: %w", err)
+		return nil, fmt.Errorf("projectName=%q: %w", projectName, err)
 	}
 
 	// Create complaint with phantom type ID
@@ -160,11 +161,11 @@ func (s *ComplaintService) ResolveComplaint(
 ) (*domain.Complaint, error) {
 	complaint, err := s.repo.FindByID(ctx, id)
 	if err != nil {
-		return nil, fmt.Errorf("failed to find complaint: %w", err)
+		return nil, fmt.Errorf("failed to find complaint id=%v: %w", id, err)
 	}
 
 	if err := complaint.Resolve(resolvedBy); err != nil {
-		return nil, fmt.Errorf("failed to resolve complaint: %w", err)
+		return nil, fmt.Errorf("resolvedBy=%q: %w", resolvedBy, err)
 	}
 
 	if err := s.repo.Update(ctx, complaint); err != nil {
@@ -181,12 +182,12 @@ func (s *ComplaintService) GetFilePaths(
 ) (filePath, docsPath string, err error) {
 	filePath, err = s.repo.GetFilePath(ctx, id)
 	if err != nil {
-		return "", "", fmt.Errorf("failed to get file path: %w", err)
+		return "", "", fmt.Errorf("failed to get file path id=%v: %w", id, err)
 	}
 
 	docsPath, err = s.repo.GetDocsPath(ctx, id)
 	if err != nil {
-		return "", "", fmt.Errorf("failed to get docs path: %w", err)
+		return "", "", fmt.Errorf("failed to get docs path id=%v: %w", id, err)
 	}
 
 	return filePath, docsPath, nil
