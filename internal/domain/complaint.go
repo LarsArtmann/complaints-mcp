@@ -170,7 +170,11 @@ func (c *Complaint) IsValid() bool {
 // Resolve marks a complaint as resolved.
 func (c *Complaint) Resolve(resolvedBy string) error {
 	if resolvedBy == "" {
-		return fmt.Errorf("resolvedBy=%q: %w", resolvedBy, errors.New("resolver name cannot be empty"))
+		return fmt.Errorf(
+			"resolvedBy=%q: %w",
+			resolvedBy,
+			errors.New("resolver name cannot be empty"),
+		)
 	}
 
 	// Idempotent: if already resolved, just update resolvedBy if different

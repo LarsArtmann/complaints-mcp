@@ -16,11 +16,19 @@ const (
 // NewCacheSize creates a validated cache size.
 func NewCacheSize(size uint32) (CacheSize, error) {
 	if size < uint32(MinCacheSize) {
-		return MinCacheSize, fmt.Errorf("size=%v: %w", size, fmt.Errorf("cache size must be >= %d", MinCacheSize))
+		return MinCacheSize, fmt.Errorf(
+			"size=%v: %w",
+			size,
+			fmt.Errorf("cache size must be >= %d", MinCacheSize),
+		)
 	}
 
 	if size > uint32(MaxCacheSize) {
-		return MaxCacheSize, fmt.Errorf("size=%v: %w", size, fmt.Errorf("cache size must be <= %d", MaxCacheSize))
+		return MaxCacheSize, fmt.Errorf(
+			"size=%v: %w",
+			size,
+			fmt.Errorf("cache size must be <= %d", MaxCacheSize),
+		)
 	}
 
 	return CacheSize(size), nil

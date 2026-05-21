@@ -7,11 +7,11 @@ import (
 	"os"
 	"time"
 
+	v2 "charm.land/log/v2"
 	"github.com/larsartmann/complaints-mcp/internal/domain"
 	"github.com/larsartmann/complaints-mcp/internal/projectdetect"
 	"github.com/larsartmann/complaints-mcp/internal/repo"
 	"github.com/larsartmann/complaints-mcp/internal/tracing"
-	v2 "charm.land/log/v2"
 )
 
 // ProjectDetector defines the interface for project detection.
@@ -69,7 +69,11 @@ func (s *ComplaintService) CreateComplaint(
 	}
 
 	if sessionName == "" {
-		return nil, fmt.Errorf("sessionName=%q: %w", sessionName, errors.New("session name is required"))
+		return nil, fmt.Errorf(
+			"sessionName=%q: %w",
+			sessionName,
+			errors.New("session name is required"),
+		)
 	}
 
 	// Auto-detect project if not provided
@@ -85,7 +89,12 @@ func (s *ComplaintService) CreateComplaint(
 	}
 
 	if projectName == "" {
-		return nil, fmt.Errorf("projectName=%q, workingDir=%q: %w", projectName, workingDir, errors.New("project name is required (could not auto-detect from git)"))
+		return nil, fmt.Errorf(
+			"projectName=%q, workingDir=%q: %w",
+			projectName,
+			workingDir,
+			errors.New("project name is required (could not auto-detect from git)"),
+		)
 	}
 
 	// Generate phantom type ID

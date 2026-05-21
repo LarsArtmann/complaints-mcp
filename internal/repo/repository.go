@@ -124,7 +124,11 @@ func (r *FileRepository) FindByID(
 	id domain.ComplaintID,
 ) (*domain.Complaint, error) {
 	if id.IsZero() {
-		return nil, fmt.Errorf("invalid ComplaintID %v: cannot be empty: %w", id, errors.New("invalid ComplaintID"))
+		return nil, fmt.Errorf(
+			"invalid ComplaintID %v: cannot be empty: %w",
+			id,
+			errors.New("invalid ComplaintID"),
+		)
 	}
 
 	// Load from file
