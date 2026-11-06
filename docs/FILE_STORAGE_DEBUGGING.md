@@ -52,7 +52,7 @@ Create `config.yaml` to override default:
 
 ```yaml
 storage:
-  base_dir: "./my-complaints"  # Local directory
+  base_dir: "./my-complaints" # Local directory
   # OR absolute path
   base_dir: "/absolute/path/to/complaints"
 ```

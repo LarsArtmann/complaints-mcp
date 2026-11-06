@@ -33,15 +33,16 @@ The project has successfully completed the **Charmbracelet Log v2 upgrade** - a 
 - [x] All builds passing
 
 **Files Modified:**
-| File | Change |
-|------|--------|
-| `cmd/server/main.go` | Import path updated |
-| `internal/config/config.go` | Import path updated |
-| `internal/delivery/mcp/mcp_server.go` | Import path updated |
-| `internal/tracing/mock_tracer.go` | Import path updated |
-| `features/bdd/mcp_integration_bdd_test.go` | Import path updated |
-| `go.mod` | Dependencies upgraded |
-| `go.sum` | Checksums updated |
+
+| File                                       | Change                |
+| ------------------------------------------ | --------------------- |
+| `cmd/server/main.go`                       | Import path updated   |
+| `internal/config/config.go`                | Import path updated   |
+| `internal/delivery/mcp/mcp_server.go`      | Import path updated   |
+| `internal/tracing/mock_tracer.go`          | Import path updated   |
+| `features/bdd/mcp_integration_bdd_test.go` | Import path updated   |
+| `go.mod`                                   | Dependencies upgraded |
+| `go.sum`                                   | Checksums updated     |
 
 ### 2. Architecture Foundation
 

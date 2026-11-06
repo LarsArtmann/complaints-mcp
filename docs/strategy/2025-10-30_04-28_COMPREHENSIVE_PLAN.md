@@ -71,70 +71,70 @@ Transform complaints-mcp from a basic prototype into a **production-ready, enter
 
 ### **PHASE 1: FOUNDATION (Week 1-2)**
 
-| **Task**                          | **Priority** | **Time** | **Dependencies** |
+| **Task** | **Priority** | **Time** | **Dependencies** |
 | --------------------------------- | ------------ | -------- | ---------------- | --- |
-| Setup proper Go modules           | 🔥 CRITICAL  | 2h       | None             | ✅  |
-| Add DI container setup            | 🔥 CRITICAL  | 1h       | ✅               | ✅  |
-| Implement domain entities         | 🔥 CRITICAL  | 3h       | ✅               | ✅  |
-| Add repository interfaces         | 🔥 CRITICAL  | 2h       | ✅               | ✅  |
-| Create base application structure | 🔥 CRITICAL  | 2h       | ✅               | ✅  |
-| Add configuration management      | 🔥 CRITICAL  | 2h       | ✅               | ✅  |
+| Setup proper Go modules | 🔥 CRITICAL | 2h | None | ✅ |
+| Add DI container setup | 🔥 CRITICAL | 1h | ✅ | ✅ |
+| Implement domain entities | 🔥 CRITICAL | 3h | ✅ | ✅ |
+| Add repository interfaces | 🔥 CRITICAL | 2h | ✅ | ✅ |
+| Create base application structure | 🔥 CRITICAL | 2h | ✅ | ✅ |
+| Add configuration management | 🔥 CRITICAL | 2h | ✅ | ✅ |
 
 ### **PHASE 2: CORE SERVICES (Week 2-3)**
 
-| **Task**                         | **Priority** | **Time** | **Dependencies** |
+| **Task** | **Priority** | **Time** | **Dependencies** |
 | -------------------------------- | ------------ | -------- | ---------------- | --- |
-| Implement repository pattern     | 🔥 HIGH      | 4h       | Phase 1          | ✅  |
-| Add database abstraction         | 🔥 HIGH      | 6h       | ✅               | ✅  |
-| Add logging infrastructure       | 🔥 HIGH      | 3h       | ✅               | ✅  |
-| Add validation layer             | 🔥 HIGH      | 2h       | ✅               | ✅  |
-| Implement MCP server refactoring | 🔥 HIGH      | 4h       | Phase 1          | ✅  |
-| Add service layer                | 🔥 HIGH      | 3h       | Phase 1          | ✅  |
-| Add use cases layer              | 🔥 HIGH      | 3h       | ✅               | ✅  |
+| Implement repository pattern | 🔥 HIGH | 4h | Phase 1 | ✅ |
+| Add database abstraction | 🔥 HIGH | 6h | ✅ | ✅ |
+| Add logging infrastructure | 🔥 HIGH | 3h | ✅ | ✅ |
+| Add validation layer | 🔥 HIGH | 2h | ✅ | ✅ |
+| Implement MCP server refactoring | 🔥 HIGH | 4h | Phase 1 | ✅ |
+| Add service layer | 🔥 HIGH | 3h | Phase 1 | ✅ |
+| Add use cases layer | 🔥 HIGH | 3h | ✅ | ✅ |
 
 ### **PHASE 3: WEB INTERFACE (Week 3-4)**
 
-| **Task**                         | **Priority** | **Time** | **Dependencies** |
+| **Task** | **Priority** | **Time** | **Dependencies** |
 | -------------------------------- | ------------ | -------- | ---------------- | --- |
-| Add HTTP server with gin         | 🟡 MEDIUM    | 2h       | Phase 2          | ✅  |
-| Add REST API endpoints           | 🟡 MEDIUM    | 4h       | Phase 2          | ✅  |
-| Add middleware system            | 🟡 MEDIUM    | 2h       | Phase 2          | ✅  |
-| Add authentication/authorization | 🟡 MEDIUM    | 6h       | ✅               | ✅  |
-| Add request/response DTOs        | 🟡 MEDIUM    | 2h       | Phase 2          | ✅  |
-| Add API documentation            | 🟡 MEDIUM    | 3h       | Phase 2          | ✅  |
+| Add HTTP server with gin | 🟡 MEDIUM | 2h | Phase 2 | ✅ |
+| Add REST API endpoints | 🟡 MEDIUM | 4h | Phase 2 | ✅ |
+| Add middleware system | 🟡 MEDIUM | 2h | Phase 2 | ✅ |
+| Add authentication/authorization | 🟡 MEDIUM | 6h | ✅ | ✅ |
+| Add request/response DTOs | 🟡 MEDIUM | 2h | Phase 2 | ✅ |
+| Add API documentation | 🟡 MEDIUM | 3h | Phase 2 | ✅ |
 
 ### **PHASE 4: OBSERVABILITY (Week 4-5)**
 
-| **Task**                        | **Priority** | **Time** | **Dependencies** |
+| **Task** | **Priority** | **Time** | **Dependencies** |
 | ------------------------------- | ------------ | -------- | ---------------- | --- |
-| Add structured logging with zap | 🟡 MEDIUM    | 2h       | Phase 3          | ✅  |
-| Add OpenTelemetry tracing       | 🟡 MEDIUM    | 4h       | ✅               | ✅  |
-| Add metrics collection          | 🟡 MEDIUM    | 3h       | Phase 3          | ✅  |
-| Add health checks               | 🟡 MEDIUM    | 2h       | Phase 3          | ✅  |
-| Add monitoring dashboard        | 🟡 MEDIUM    | 4h       | Phase 3          | ✅  |
+| Add structured logging with zap | 🟡 MEDIUM | 2h | Phase 3 | ✅ |
+| Add OpenTelemetry tracing | 🟡 MEDIUM | 4h | ✅ | ✅ |
+| Add metrics collection | 🟡 MEDIUM | 3h | Phase 3 | ✅ |
+| Add health checks | 🟡 MEDIUM | 2h | Phase 3 | ✅ |
+| Add monitoring dashboard | 🟡 MEDIUM | 4h | Phase 3 | ✅ |
 
 ### **PHASE 5: TESTING (Week 5-6)**
 
-| **Task**                   | **Priority** | **Time** | **Dependencies** |
+| **Task** | **Priority** | **Time** | **Dependencies** |
 | -------------------------- | ------------ | -------- | ---------------- | --- |
-| Add unit tests with ginkgo | 🔥 HIGH      | 6h       | Phase 1          | ✅  |
-| Add integration tests      | 🔥 HIGH      | 4h       | Phases 1-4       | ✅  |
-| Add BDD tests with godog   | 🔥 HIGH      | 3h       | Phases 1-4       | ✅  |
-| Add test fixtures          | 🟡 MEDIUM    | 2h       | Phase 1          | ✅  |
-| Add performance tests      | 🟡 MEDIUM    | 3h       | Phases 1-4       | ✅  |
-| Add CI/CD pipeline         | 🟡 MEDIUM    | 3h       | All phases       | ✅  |
+| Add unit tests with ginkgo | 🔥 HIGH | 6h | Phase 1 | ✅ |
+| Add integration tests | 🔥 HIGH | 4h | Phases 1-4 | ✅ |
+| Add BDD tests with godog | 🔥 HIGH | 3h | Phases 1-4 | ✅ |
+| Add test fixtures | 🟡 MEDIUM | 2h | Phase 1 | ✅ |
+| Add performance tests | 🟡 MEDIUM | 3h | Phases 1-4 | ✅ |
+| Add CI/CD pipeline | 🟡 MEDIUM | 3h | All phases | ✅ |
 
 ### **PHASE 6: PRODUCTION (Week 6-8)**
 
-| **Task**                         | **Priority** | **Time** | **Dependencies** |
+| **Task** | **Priority** | **Time** | **Dependencies** |
 | -------------------------------- | ------------ | -------- | ---------------- | --- |
-| Add Docker deployment            | 🔥 HIGH      | 3h       | Phase 3          | ✅  |
-| Add Kubernetes manifests         | 🟡 MEDIUM    | 4h       | All phases       | ✅  |
-| Add environment-specific configs | 🟡 MEDIUM    | 2h       | Phase 1          | ✅  |
-| Add security hardening           | 🔥 HIGH      | 4h       | All phases       | ✅  |
-| Add performance optimization     | 🟡 MEDIUM    | 3h       | All phases       | ✅  |
-| Add scaling support              | 🟡 MEDIUM    | 5h       | All phases       | ✅  |
-| Production monitoring            | 🔥 HIGH      | 2h       | Phases 3-4       | ✅  |
+| Add Docker deployment | 🔥 HIGH | 3h | Phase 3 | ✅ |
+| Add Kubernetes manifests | 🟡 MEDIUM | 4h | All phases | ✅ |
+| Add environment-specific configs | 🟡 MEDIUM | 2h | Phase 1 | ✅ |
+| Add security hardening | 🔥 HIGH | 4h | All phases | ✅ |
+| Add performance optimization | 🟡 MEDIUM | 3h | All phases | ✅ |
+| Add scaling support | 🟡 MEDIUM | 5h | All phases | ✅ |
+| Production monitoring | 🔥 HIGH | 2h | Phases 3-4 | ✅ |
 
 ---
 

@@ -313,11 +313,12 @@ could not import log/slog (open .../go-build/...-d: no such file or directory)
 - However, it adds a dependency and may feel foreign to Go developers
 
 **Trade-offs:**
-| Approach | Pros | Cons |
-|----------|------|------|
-| Standard Go | Idiomatic, no deps, familiar | Verbose, easy to ignore errors |
-| samber/mo | Type-safe, composable, explicit | Dependency, learning curve |
-| apperrors only | Structured, no new deps | Still imperative error handling |
+
+| Approach       | Pros                            | Cons                            |
+| -------------- | ------------------------------- | ------------------------------- |
+| Standard Go    | Idiomatic, no deps, familiar    | Verbose, easy to ignore errors  |
+| samber/mo      | Type-safe, composable, explicit | Dependency, learning curve      |
+| apperrors only | Structured, no new deps         | Still imperative error handling |
 
 **Recommendation needed:** Given the project's focus on type safety (phantom types), would functional error handling align with our architectural goals, or should we maintain Go idioms?
 

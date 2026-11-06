@@ -183,46 +183,50 @@
 > Complete remaining functionality and polish
 
 **Phase 4A - Enhanced Features (2 hours)**
-| Task | Time | Impact |
-|-------|------|--------|
-| S7: Project filtering | 10min | User experience |
-| S8: Unresolved filtering | 10min | User experience |
-| R5: Repository search | 15min | User functionality |
-| R6: Repository project filter | 10min | User experience |
-| R7: Repository unresolved filter | 10min | User experience |
-| S9: Service error handling | 15min | System robustness |
+
+| Task                             | Time  | Impact             |
+| -------------------------------- | ----- | ------------------ |
+| S7: Project filtering            | 10min | User experience    |
+| S8: Unresolved filtering         | 10min | User experience    |
+| R5: Repository search            | 15min | User functionality |
+| R6: Repository project filter    | 10min | User experience    |
+| R7: Repository unresolved filter | 10min | User experience    |
+| S9: Service error handling       | 15min | System robustness  |
 
 **Phase 4B - Performance & Scaling (2 hours)**
-| Task | Time | Impact |
-|-------|------|--------|
-| S10: Service concurrency | 20min | Performance |
-| R8: Repository performance | 20min | Performance |
-| M5: MCP error handling | 15min | System robustness |
-| M6: MCP concurrency | 15min | Performance |
-| C4: Config loading | 15min | System initialization |
-| C5: Environment variables | 10min | Deployment flexibility |
+
+| Task                       | Time  | Impact                 |
+| -------------------------- | ----- | ---------------------- |
+| S10: Service concurrency   | 20min | Performance            |
+| R8: Repository performance | 20min | Performance            |
+| M5: MCP error handling     | 15min | System robustness      |
+| M6: MCP concurrency        | 15min | Performance            |
+| C4: Config loading         | 15min | System initialization  |
+| C5: Environment variables  | 10min | Deployment flexibility |
 
 **Phase 4C - Quality Assurance (2.5 hours)**
-| Task | Time | Impact |
-|-------|------|--------|
-| B2: BDD listing scenarios | 15min | User workflows |
-| B3: BDD resolution scenarios | 10min | User workflows |
-| B4: BDD MCP integration | 15min | User workflows |
-| B5: BDD error scenarios | 15min | Error handling |
-| B6: BDD performance scenarios | 15min | Performance |
-| C6: Config file handling | 15min | Deployment flexibility |
-| C7: Config error handling | 15min | System robustness |
-| E2: Error workflow integration | 10min | System robustness |
-| E3: Performance workflow | 15min | Performance |
-| M7: MCP protocol compliance | 15min | Standards adherence |
-| M8: MCP client integration | 20min | User experience |
+
+| Task                           | Time  | Impact                 |
+| ------------------------------ | ----- | ---------------------- |
+| B2: BDD listing scenarios      | 15min | User workflows         |
+| B3: BDD resolution scenarios   | 10min | User workflows         |
+| B4: BDD MCP integration        | 15min | User workflows         |
+| B5: BDD error scenarios        | 15min | Error handling         |
+| B6: BDD performance scenarios  | 15min | Performance            |
+| C6: Config file handling       | 15min | Deployment flexibility |
+| C7: Config error handling      | 15min | System robustness      |
+| E2: Error workflow integration | 10min | System robustness      |
+| E3: Performance workflow       | 15min | Performance            |
+| M7: MCP protocol compliance    | 15min | Standards adherence    |
+| M8: MCP client integration     | 20min | User experience        |
 
 **Phase 4D - Final Verification (30 minutes)**
-| Task | Time | Impact |
-|-------|------|--------|
-| B7: BDD coverage verification | 10min | Quality assurance |
-| C8: Config defaults verification | 5min | System stability |
-| E4: Deployment verification | 10min | Deployment safety |
+
+| Task                                 | Time  | Impact               |
+| ------------------------------------ | ----- | -------------------- |
+| B7: BDD coverage verification        | 10min | Quality assurance    |
+| C8: Config defaults verification     | 5min  | System stability     |
+| E4: Deployment verification          | 10min | Deployment safety    |
 | E5: Final comprehensive verification | 25min | Production readiness |
 
 ---

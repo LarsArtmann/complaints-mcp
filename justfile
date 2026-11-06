@@ -76,7 +76,7 @@ install-tools:
 # Find code duplicates using jscpd (modern, multi-language tool)
 fd:
 	@if ! command -v jscpd >/dev/null 2>&1; then \
-		echo "jscpd not found. Install with: npm install -g jscpd"; \
+		echo "jscpd not found. Install with: pnpm add -g jscpd"; \
 		exit 1; \
 	fi
 	jscpd . --threshold 15 --format console

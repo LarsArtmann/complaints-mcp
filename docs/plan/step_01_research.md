@@ -16,7 +16,7 @@ Research existing solutions and libraries before implementing from scratch.
 ### B. Project Detection Patterns
 
 - **IDE Integration**: How VSCode/IntelliJ detect projects
-- **Build Tools**: Maven, npm, Cargo project detection
+- **Build Tools**: Maven, pnpm, Cargo project detection
 - **VCS Integration**: Git, Mercurial, SVN patterns
 - **Workspace Detection**: Multi-project workspace patterns
 
