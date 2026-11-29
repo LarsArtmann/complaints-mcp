@@ -1,6 +1,6 @@
 module github.com/larsartmann/complaints-mcp
 
-go 1.26.4
+go 1.27
 
 require (
 	charm.land/log/v2 v2.0.0
