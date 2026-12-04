@@ -1,8 +1,8 @@
 # Status Report: Complaints MCP - Post Typecheck Fixes
 
-**Generated:** 2026-05-16 20:39 (CEST)  
-**Branch:** master (2 commits ahead of origin/master)  
-**Working Directory:** /home/lars/projects/complaints-mcp  
+**Generated:** 2026-05-16 20:39 (CEST)\
+**Branch:** master (2 commits ahead of origin/master)\
+**Working Directory:** /home/lars/projects/complaints-mcp\
 **Last Session:** 2026-05-16 20:34 - Typecheck Fixes Complete
 
 ---
@@ -173,33 +173,33 @@ Use: otlptrace/otlptracehttp or otlptrace/otlptracegrpc
 
 ## f) TOP #25 THINGS TO GET DONE NEXT
 
-| #   | Priority | Item                            | Effort | Impact                |
-| --- | -------- | ------------------------------- | ------ | --------------------- |
-| 1   | HIGH     | Jaeger → OTLP Migration         | Low    | Eliminate deprecation |
-| 2   | HIGH     | Verify mcp.NewServer signature  | Medium | Clean warnings        |
-| 3   | HIGH     | Add typecheck to pre-commit     | Low    | Prevention            |
-| 4   | MED      | Add golangci-lint to CI         | Medium | Quality               |
-| 5   | MED      | Update AGENTS.md with aliases   | Low    | Documentation         |
-| 6   | MED      | Add CHANGELOG entry             | Low    | Documentation         |
-| 7   | MED      | Service layer tests             | Medium | Coverage              |
-| 8   | MED      | Repository BDD tests            | Medium | Coverage              |
-| 9   | LOW      | Connection pooling (tracing)    | Medium | Performance           |
-| 10  | LOW      | Health check endpoint           | Low    | Observability         |
-| 11  | LOW      | Prometheus metrics              | Medium | Observability         |
-| 12  | LOW      | Rate limiting (MCP)             | Medium | Security              |
-| 13  | LOW      | Docker deployment               | Medium | DevOps                |
-| 14  | LOW      | Docker-compose dev env          | Low    | Developer Experience  |
-| 15  | LOW      | API versioning strategy         | Medium | Architecture          |
-| 16  | LOW      | Circuit breaker                 | Medium | Resilience            |
-| 17  | LOW      | Graceful shutdown improvements  | Low    | Reliability           |
-| 18  | LOW      | Structured logging improvements | Low    | Observability         |
-| 19  | LOW      | E2E encryption                  | Medium | Security              |
-| 20  | LOW      | Benchmark tests                 | Medium | Performance           |
-| 21  | LOW      | OpenAPI spec for MCP            | Medium | Documentation         |
-| 22  | LOW      | Migration guide v2 API          | Medium | Documentation         |
-| 23  | LOW      | Audit transitive deps           | Low    | Security              |
-| 24  | LOW      | Project detection caching       | Low    | Performance           |
-| 25  | LOW      | Error message localization      | Medium | UX                    |
+| #  | Priority | Item                            | Effort | Impact                |
+| -- | -------- | ------------------------------- | ------ | --------------------- |
+| 1  | HIGH     | Jaeger → OTLP Migration         | Low    | Eliminate deprecation |
+| 2  | HIGH     | Verify mcp.NewServer signature  | Medium | Clean warnings        |
+| 3  | HIGH     | Add typecheck to pre-commit     | Low    | Prevention            |
+| 4  | MED      | Add golangci-lint to CI         | Medium | Quality               |
+| 5  | MED      | Update AGENTS.md with aliases   | Low    | Documentation         |
+| 6  | MED      | Add CHANGELOG entry             | Low    | Documentation         |
+| 7  | MED      | Service layer tests             | Medium | Coverage              |
+| 8  | MED      | Repository BDD tests            | Medium | Coverage              |
+| 9  | LOW      | Connection pooling (tracing)    | Medium | Performance           |
+| 10 | LOW      | Health check endpoint           | Low    | Observability         |
+| 11 | LOW      | Prometheus metrics              | Medium | Observability         |
+| 12 | LOW      | Rate limiting (MCP)             | Medium | Security              |
+| 13 | LOW      | Docker deployment               | Medium | DevOps                |
+| 14 | LOW      | Docker-compose dev env          | Low    | Developer Experience  |
+| 15 | LOW      | API versioning strategy         | Medium | Architecture          |
+| 16 | LOW      | Circuit breaker                 | Medium | Resilience            |
+| 17 | LOW      | Graceful shutdown improvements  | Low    | Reliability           |
+| 18 | LOW      | Structured logging improvements | Low    | Observability         |
+| 19 | LOW      | E2E encryption                  | Medium | Security              |
+| 20 | LOW      | Benchmark tests                 | Medium | Performance           |
+| 21 | LOW      | OpenAPI spec for MCP            | Medium | Documentation         |
+| 22 | LOW      | Migration guide v2 API          | Medium | Documentation         |
+| 23 | LOW      | Audit transitive deps           | Low    | Security              |
+| 24 | LOW      | Project detection caching       | Low    | Performance           |
+| 25 | LOW      | Error message localization      | Medium | UX                    |
 
 ---
 

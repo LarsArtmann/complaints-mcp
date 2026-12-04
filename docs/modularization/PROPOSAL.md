@@ -174,16 +174,16 @@ complaints-mcp/                   (go.work — workspace root)
 ### Dependency DAG (Proposed)
 
 ```
-  core (zero internal deps)
-    ▲
-    │
-  infra (depends on core)
-    ▲
-    │
-  service (depends on core + infra interfaces)
-    ▲
-    │
-  server (depends on core + infra + service)
+core (zero internal deps)
+  ▲
+  │
+infra (depends on core)
+  ▲
+  │
+service (depends on core + infra interfaces)
+  ▲
+  │
+server (depends on core + infra + service)
 ```
 
 **Cycle check:** `core` → `infra` → `service` → `server`. Strict top-down. No cycles possible.

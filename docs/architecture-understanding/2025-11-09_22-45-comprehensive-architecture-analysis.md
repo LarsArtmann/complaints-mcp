@@ -1,7 +1,7 @@
 # Architecture Understanding: complaints-mcp
 
-**Created:** 2025-11-09_22-45  
-**Version:** 1.0  
+**Created:** 2025-11-09_22-45\
+**Version:** 1.0\
 **Status:** Comprehensive Analysis
 
 ## Executive Summary
@@ -100,7 +100,7 @@ sequenceDiagram
 **Configuration Hierarchy:**
 
 1. Command-line flags (highest precedence)
-2. Environment variables (COMPLAINTS*MCP*\*)
+2. Environment variables (COMPLAINTS_MCP_\*)
 3. Configuration files
 4. XDG config directories
 5. Default values (lowest precedence)
@@ -994,6 +994,6 @@ Memory Overhead: ~50KB per 1000 cached complaints
 
 ---
 
-_Document Version: 1.0_  
-_Last Updated: 2025-11-09_  
+_Document Version: 1.0_\
+_Last Updated: 2025-11-09_\
 _Author: Crush AI Assistant_

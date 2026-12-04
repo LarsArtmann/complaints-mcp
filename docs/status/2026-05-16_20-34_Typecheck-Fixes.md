@@ -1,7 +1,7 @@
 # Status Report: Complaints MCP Typecheck Fixes
 
-**Generated:** 2026-05-16 20:34 (CEST)  
-**Branch:** master  
+**Generated:** 2026-05-16 20:34 (CEST)\
+**Branch:** master\
 **Working Directory:** /home/lars/projects/complaints-mcp
 
 ---

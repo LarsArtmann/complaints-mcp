@@ -4,63 +4,63 @@
 
 ### **NonEmptyString Implementation (1-12)**
 
-| ID  | Task                                                    | 15min | Dependency |
-| --- | ------------------------------------------------------- | ----- | ---------- |
-| 1   | Create internal/types/non_empty_string.go struct        | ✓     | None       |
-| 2   | Implement NewNonEmptyString constructor with validation | ✓     | 1          |
-| 3   | Add String() method for NonEmptyString                  | ✓     | 1          |
-| 4   | Add MarshalJSON/UnmarshalJSON methods                   | ✓     | 1          |
-| 5   | Add validation tests for NonEmptyString                 | ✓     | 1          |
-| 6   | Update Complaint.AgentName to NonEmptyString            | ✓     | 2          |
-| 7   | Update Complaint.TaskDescription to NonEmptyString      | ✓     | 2          |
-| 8   | Update Complaint.SessionName to NonEmptyString          | ✓     | 2          |
-| 9   | Update Complaint.ProjectName to NonEmptyString          | ✓     | 2          |
-| 10  | Update Complaint validation tags to remove string rules | ✓     | 6,7,8,9    |
-| 11  | Update Complaint constructor for NonEmptyString         | ✓     | 6,7,8,9    |
-| 12  | Update all tests to use NonEmptyString                  | ✓     | 11         |
+| ID | Task                                                    | 15min | Dependency |
+| -- | ------------------------------------------------------- | ----- | ---------- |
+| 1  | Create internal/types/non_empty_string.go struct        | ✓     | None       |
+| 2  | Implement NewNonEmptyString constructor with validation | ✓     | 1          |
+| 3  | Add String() method for NonEmptyString                  | ✓     | 1          |
+| 4  | Add MarshalJSON/UnmarshalJSON methods                   | ✓     | 1          |
+| 5  | Add validation tests for NonEmptyString                 | ✓     | 1          |
+| 6  | Update Complaint.AgentName to NonEmptyString            | ✓     | 2          |
+| 7  | Update Complaint.TaskDescription to NonEmptyString      | ✓     | 2          |
+| 8  | Update Complaint.SessionName to NonEmptyString          | ✓     | 2          |
+| 9  | Update Complaint.ProjectName to NonEmptyString          | ✓     | 2          |
+| 10 | Update Complaint validation tags to remove string rules | ✓     | 6,7,8,9    |
+| 11 | Update Complaint constructor for NonEmptyString         | ✓     | 6,7,8,9    |
+| 12 | Update all tests to use NonEmptyString                  | ✓     | 11         |
 
 ### **Result<T> Type Implementation (13-24)**
 
-| ID  | Task                                            | 15min | Dependency |
-| --- | ----------------------------------------------- | ----- | ---------- |
-| 13  | Create internal/types/result.go generic type    | ✓     | None       |
-| 14  | Implement Ok[T] constructor function            | ✓     | 13         |
-| 15  | Implement Err[T] constructor function           | ✓     | 13         |
-| 16  | Add IsOk() and IsErr() methods                  | ✓     | 14,15      |
-| 17  | Add Unwrap() method for Result<T>               | ✓     | 14,15      |
-| 18  | Add Map() method for Result<T> transformation   | ✓     | 14,15      |
-| 19  | Add FlatMap() method for chaining Results       | ✓     | 18         |
-| 20  | Add comprehensive Result<T> tests               | ✓     | 13-19      |
-| 21  | Update Repository interface to return Result    | ✓     | 13         |
-| 22  | Update FileRepository Save method to Result     | ✓     | 14,15      |
-| 23  | Update FileRepository FindByID method to Result | ✓     | 14,15      |
-| 24  | Update FileRepository FindAll method to Result  | ✓     | 14,15      |
+| ID | Task                                            | 15min | Dependency |
+| -- | ----------------------------------------------- | ----- | ---------- |
+| 13 | Create internal/types/result.go generic type    | ✓     | None       |
+| 14 | Implement Ok[T] constructor function            | ✓     | 13         |
+| 15 | Implement Err[T] constructor function           | ✓     | 13         |
+| 16 | Add IsOk() and IsErr() methods                  | ✓     | 14,15      |
+| 17 | Add Unwrap() method for Result<T>               | ✓     | 14,15      |
+| 18 | Add Map() method for Result<T> transformation   | ✓     | 14,15      |
+| 19 | Add FlatMap() method for chaining Results       | ✓     | 18         |
+| 20 | Add comprehensive Result<T> tests               | ✓     | 13-19      |
+| 21 | Update Repository interface to return Result    | ✓     | 13         |
+| 22 | Update FileRepository Save method to Result     | ✓     | 14,15      |
+| 23 | Update FileRepository FindByID method to Result | ✓     | 14,15      |
+| 24 | Update FileRepository FindAll method to Result  | ✓     | 14,15      |
 
 ### **Strong Pagination Types (25-32)**
 
-| ID  | Task                                            | 15min | Dependency |
-| --- | ----------------------------------------------- | ----- | ---------- |
-| 25  | Create internal/types/pagination.go             | ✓     | None       |
-| 26  | Implement Limit type with validation            | ✓     | 25         |
-| 27  | Implement Offset type with validation           | ✓     | 25         |
-| 28  | Create Pagination struct (Limit + Offset)       | ✓     | 26,27      |
-| 29  | Add NewPagination constructor with validation   | ✓     | 28         |
-| 30  | Add pagination utility methods (Next, Previous) | ✓     | 28         |
-| 31  | Update Repository FindAll to use Pagination     | ✓     | 29         |
-| 32  | Add comprehensive pagination tests              | ✓     | 29,30,31   |
+| ID | Task                                            | 15min | Dependency |
+| -- | ----------------------------------------------- | ----- | ---------- |
+| 25 | Create internal/types/pagination.go             | ✓     | None       |
+| 26 | Implement Limit type with validation            | ✓     | 25         |
+| 27 | Implement Offset type with validation           | ✓     | 25         |
+| 28 | Create Pagination struct (Limit + Offset)       | ✓     | 26,27      |
+| 29 | Add NewPagination constructor with validation   | ✓     | 28         |
+| 30 | Add pagination utility methods (Next, Previous) | ✓     | 28         |
+| 31 | Update Repository FindAll to use Pagination     | ✓     | 29         |
+| 32 | Add comprehensive pagination tests              | ✓     | 29,30,31   |
 
 ### **ComplaintQuery Type (33-40)**
 
-| ID  | Task                                            | 15min | Dependency |
-| --- | ----------------------------------------------- | ----- | ---------- |
-| 33  | Create internal/types/complaint_query.go        | ✓     | None       |
-| 34  | Add Severity filter to ComplaintQuery           | ✓     | 33         |
-| 35  | Add ProjectName filter to ComplaintQuery        | ✓     | 33         |
-| 36  | Add Text search filter to ComplaintQuery        | ✓     | 33         |
-| 37  | Add Resolved filter to ComplaintQuery           | ✓     | 33         |
-| 38  | Add Date range filters to ComplaintQuery        | ✓     | 33         |
-| 39  | Update repository methods to use ComplaintQuery | ✓     | 34-38      |
-| 40  | Add ComplaintQuery builder pattern              | ✓     | 34-38      |
+| ID | Task                                            | 15min | Dependency |
+| -- | ----------------------------------------------- | ----- | ---------- |
+| 33 | Create internal/types/complaint_query.go        | ✓     | None       |
+| 34 | Add Severity filter to ComplaintQuery           | ✓     | 33         |
+| 35 | Add ProjectName filter to ComplaintQuery        | ✓     | 33         |
+| 36 | Add Text search filter to ComplaintQuery        | ✓     | 33         |
+| 37 | Add Resolved filter to ComplaintQuery           | ✓     | 33         |
+| 38 | Add Date range filters to ComplaintQuery        | ✓     | 33         |
+| 39 | Update repository methods to use ComplaintQuery | ✓     | 34-38      |
+| 40 | Add ComplaintQuery builder pattern              | ✓     | 34-38      |
 
 ---
 
@@ -68,63 +68,63 @@
 
 ### **File Operations Extraction (41-50)**
 
-| ID  | Task                                                | 15min | Dependency |
-| --- | --------------------------------------------------- | ----- | ---------- |
-| 41  | Create internal/repo/file_operations.go             | ✓     | None       |
-| 42  | Extract SaveToFile method from file_repository.go   | ✓     | 41         |
-| 43  | Extract LoadFromFile method from file_repository.go | ✓     | 41         |
-| 44  | Extract DeleteFile method from file_repository.go   | ✓     | 41         |
-| 45  | Extract ListFiles method from file_repository.go    | ✓     | 41         |
-| 46  | Add file path validation to file_operations.go      | ✓     | 42         |
-| 47  | Add atomic file writing to file_operations.go       | ✓     | 42         |
-| 48  | Add file permission handling to file_operations.go  | ✓     | 42         |
-| 49  | Add comprehensive file operations tests             | ✓     | 42-48      |
-| 50  | Update file_repository.go to use file_operations.go | ✓     | 42-48      |
+| ID | Task                                                | 15min | Dependency |
+| -- | --------------------------------------------------- | ----- | ---------- |
+| 41 | Create internal/repo/file_operations.go             | ✓     | None       |
+| 42 | Extract SaveToFile method from file_repository.go   | ✓     | 41         |
+| 43 | Extract LoadFromFile method from file_repository.go | ✓     | 41         |
+| 44 | Extract DeleteFile method from file_repository.go   | ✓     | 41         |
+| 45 | Extract ListFiles method from file_repository.go    | ✓     | 41         |
+| 46 | Add file path validation to file_operations.go      | ✓     | 42         |
+| 47 | Add atomic file writing to file_operations.go       | ✓     | 42         |
+| 48 | Add file permission handling to file_operations.go  | ✓     | 42         |
+| 49 | Add comprehensive file operations tests             | ✓     | 42-48      |
+| 50 | Update file_repository.go to use file_operations.go | ✓     | 42-48      |
 
 ### **Cache Operations Extraction (51-60)**
 
-| ID  | Task                                                 | 15min | Dependency |
-| --- | ---------------------------------------------------- | ----- | ---------- |
-| 51  | Create internal/repo/cache_operations.go             | ✓     | None       |
-| 52  | Extract CachePut method from file_repository.go      | ✓     | 51         |
-| 53  | Extract CacheGet method from file_repository.go      | ✓     | 51         |
-| 54  | Extract CacheDelete method from file_repository.go   | ✓     | 51         |
-| 55  | Extract CacheWarmUp method from file_repository.go   | ✓     | 51         |
-| 56  | Extract CacheStats method from file_repository.go    | ✓     | 51         |
-| 57  | Add cache metrics collection to cache_operations.go  | ✓     | 55         |
-| 58  | Add cache eviction strategies to cache_operations.go | ✓     | 55         |
-| 59  | Add comprehensive cache operations tests             | ✓     | 52-58      |
-| 60  | Update file_repository.go to use cache_operations.go | ✓     | 52-58      |
+| ID | Task                                                 | 15min | Dependency |
+| -- | ---------------------------------------------------- | ----- | ---------- |
+| 51 | Create internal/repo/cache_operations.go             | ✓     | None       |
+| 52 | Extract CachePut method from file_repository.go      | ✓     | 51         |
+| 53 | Extract CacheGet method from file_repository.go      | ✓     | 51         |
+| 54 | Extract CacheDelete method from file_repository.go   | ✓     | 51         |
+| 55 | Extract CacheWarmUp method from file_repository.go   | ✓     | 51         |
+| 56 | Extract CacheStats method from file_repository.go    | ✓     | 51         |
+| 57 | Add cache metrics collection to cache_operations.go  | ✓     | 55         |
+| 58 | Add cache eviction strategies to cache_operations.go | ✓     | 55         |
+| 59 | Add comprehensive cache operations tests             | ✓     | 52-58      |
+| 60 | Update file_repository.go to use cache_operations.go | ✓     | 52-58      |
 
 ### **Query Operations Extraction (61-70)**
 
-| ID  | Task                                                    | 15min | Dependency |
-| --- | ------------------------------------------------------- | ----- | ---------- |
-| 61  | Create internal/repo/query_operations.go                | ✓     | None       |
-| 62  | Extract SearchByQuery method from file_repository.go    | ✓     | 61         |
-| 63  | Extract FilterBySeverity method from file_repository.go | ✓     | 61         |
-| 64  | Extract FilterByProject method from file_repository.go  | ✓     | 61         |
-| 65  | Extract FilterUnresolved method from file_repository.go | ✓     | 61         |
-| 66  | Add query optimization to query_operations.go           | ✓     | 62-65      |
-| 67  | Add query result pagination to query_operations.go      | ✓     | 66         |
-| 68  | Add query result sorting to query_operations.go         | ✓     | 66         |
-| 69  | Add comprehensive query operations tests                | ✓     | 62-68      |
-| 70  | Update file_repository.go to use query_operations.go    | ✓     | 62-68      |
+| ID | Task                                                    | 15min | Dependency |
+| -- | ------------------------------------------------------- | ----- | ---------- |
+| 61 | Create internal/repo/query_operations.go                | ✓     | None       |
+| 62 | Extract SearchByQuery method from file_repository.go    | ✓     | 61         |
+| 63 | Extract FilterBySeverity method from file_repository.go | ✓     | 61         |
+| 64 | Extract FilterByProject method from file_repository.go  | ✓     | 61         |
+| 65 | Extract FilterUnresolved method from file_repository.go | ✓     | 61         |
+| 66 | Add query optimization to query_operations.go           | ✓     | 62-65      |
+| 67 | Add query result pagination to query_operations.go      | ✓     | 66         |
+| 68 | Add query result sorting to query_operations.go         | ✓     | 66         |
+| 69 | Add comprehensive query operations tests                | ✓     | 62-68      |
+| 70 | Update file_repository.go to use query_operations.go    | ✓     | 62-68      |
 
 ### **File Repository Split (71-80)**
 
-| ID  | Task                                                    | 15min | Dependency |
-| --- | ------------------------------------------------------- | ----- | ---------- |
-| 71  | Create internal/repo/file_repository_core.go            | ✓     | None       |
-| 72  | Move core interface to file_repository_core.go          | ✓     | 71         |
-| 73  | Move constructor methods to file_repository_core.go     | ✓     | 71         |
-| 74  | Refactor file_repository.go to use extracted components | ✓     | 50,60,70   |
-| 75  | Split file_repository.go into multiple focused files    | ✓     | 74         |
-| 76  | Create internal/repo/cached_repository.go (extract)     | ✓     | 75         |
-| 77  | Create internal/repo/legacy_repository.go (extract)     | ✓     | 75         |
-| 78  | Update factory to use new repository structure          | ✓     | 76,77      |
-| 79  | Add integration tests for new repository structure      | ✓     | 78         |
-| 80  | Remove old monolithic file_repository.go                | ✓     | 79         |
+| ID | Task                                                    | 15min | Dependency |
+| -- | ------------------------------------------------------- | ----- | ---------- |
+| 71 | Create internal/repo/file_repository_core.go            | ✓     | None       |
+| 72 | Move core interface to file_repository_core.go          | ✓     | 71         |
+| 73 | Move constructor methods to file_repository_core.go     | ✓     | 71         |
+| 74 | Refactor file_repository.go to use extracted components | ✓     | 50,60,70   |
+| 75 | Split file_repository.go into multiple focused files    | ✓     | 74         |
+| 76 | Create internal/repo/cached_repository.go (extract)     | ✓     | 75         |
+| 77 | Create internal/repo/legacy_repository.go (extract)     | ✓     | 75         |
+| 78 | Update factory to use new repository structure          | ✓     | 76,77      |
+| 79 | Add integration tests for new repository structure      | ✓     | 78         |
+| 80 | Remove old monolithic file_repository.go                | ✓     | 79         |
 
 ---
 
@@ -132,29 +132,29 @@
 
 ### **File Path Return Implementation (81-88)**
 
-| ID  | Task                                          | 15min | Dependency |
-| --- | --------------------------------------------- | ----- | ---------- |
-| 81  | Add FilePath field to Complaint domain        | ✓     | None       |
-| 82  | Update Complaint constructor to set FilePath  | ✓     | 81         |
-| 83  | Update repository Save to return file path    | ✓     | 82         |
-| 84  | Update service layer to return file path      | ✓     | 83         |
-| 85  | Update MCP tool response to include file path | ✓     | 84         |
-| 86  | Add file path validation logic                | ✓     | 85         |
-| 87  | Update tests to verify file path return       | ✓     | 86         |
-| 88  | Add documentation for file path feature       | ✓     | 87         |
+| ID | Task                                          | 15min | Dependency |
+| -- | --------------------------------------------- | ----- | ---------- |
+| 81 | Add FilePath field to Complaint domain        | ✓     | None       |
+| 82 | Update Complaint constructor to set FilePath  | ✓     | 81         |
+| 83 | Update repository Save to return file path    | ✓     | 82         |
+| 84 | Update service layer to return file path      | ✓     | 83         |
+| 85 | Update MCP tool response to include file path | ✓     | 84         |
+| 86 | Add file path validation logic                | ✓     | 85         |
+| 87 | Update tests to verify file path return       | ✓     | 86         |
+| 88 | Add documentation for file path feature       | ✓     | 87         |
 
 ### **MCP Tool Enhancements (89-96)**
 
-| ID  | Task                                                 | 15min | Dependency |
-| --- | ---------------------------------------------------- | ----- | ---------- |
-| 89  | Add file path to file_complaint tool response schema | ✓     | 88         |
-| 90  | Update list_complaints to include file paths         | ✓     | 88         |
-| 91  | Add search_by_file_path tool                         | ✓     | 88         |
-| 92  | Add validate_file_path tool                          | ✓     | 88         |
-| 93  | Update error messages to include file paths          | ✓     | 88         |
-| 94  | Add file path validation to all tools                | ✓     | 93         |
-| 95  | Add tool tests with file path verification           | ✓     | 94         |
-| 96  | Update MCP server tool registration                  | ✓     | 95         |
+| ID | Task                                                 | 15min | Dependency |
+| -- | ---------------------------------------------------- | ----- | ---------- |
+| 89 | Add file path to file_complaint tool response schema | ✓     | 88         |
+| 90 | Update list_complaints to include file paths         | ✓     | 88         |
+| 91 | Add search_by_file_path tool                         | ✓     | 88         |
+| 92 | Add validate_file_path tool                          | ✓     | 88         |
+| 93 | Update error messages to include file paths          | ✓     | 88         |
+| 94 | Add file path validation to all tools                | ✓     | 93         |
+| 95 | Add tool tests with file path verification           | ✓     | 94         |
+| 96 | Update MCP server tool registration                  | ✓     | 95         |
 
 ### **Configuration Enhancements (97-100)**
 

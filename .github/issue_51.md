@@ -561,7 +561,6 @@ getCacheStatsTool := &mcp.Tool{
 ```
 
 ````
-
 ### **Phase 4: Test Schema Updates**
 
 #### **BDD Test Updates**

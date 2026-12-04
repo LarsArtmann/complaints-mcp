@@ -253,12 +253,19 @@ The server exposes the following MCP tools:
     "properties": {
       "agent_name": { "type": "string", "minLength": 1, "maxLength": 100 },
       "session_name": { "type": "string", "maxLength": 100 },
-      "task_description": { "type": "string", "minLength": 1, "maxLength": 1000 },
+      "task_description": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000
+      },
       "context_info": { "type": "string", "maxLength": 500 },
       "missing_info": { "type": "string", "maxLength": 500 },
       "confused_by": { "type": "string", "maxLength": 500 },
       "future_wishes": { "type": "string", "maxLength": 500 },
-      "severity": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+      "severity": {
+        "type": "string",
+        "enum": ["low", "medium", "high", "critical"]
+      },
       "project_name": { "type": "string", "maxLength": 100 }
     },
     "required": ["agent_name", "task_description", "severity"]
@@ -276,7 +283,10 @@ The server exposes the following MCP tools:
     "type": "object",
     "properties": {
       "limit": { "type": "integer", "minimum": 1, "maximum": 100 },
-      "severity": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+      "severity": {
+        "type": "string",
+        "enum": ["low", "medium", "high", "critical"]
+      },
       "resolved": { "type": "boolean" }
     }
   }

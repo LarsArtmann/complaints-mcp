@@ -170,13 +170,13 @@
 
 **PRIORITY 1: CRITICAL PATH (Do Today)**
 
-| #   | Task                               | Time   | Impact | Cumulative |
-| --- | ---------------------------------- | ------ | ------ | ---------- |
-| 1   | **Delete BaseRepository.go**       | 60min  | 15%    | 15%        |
-| 2   | **Fix formatting (2 files)**       | 5min   | 1%     | 16%        |
-| 3   | **Commit formatting fix**          | 5min   | 0%     | 16%        |
-| 4   | **Extract FilterStrategy pattern** | 240min | 35%    | 51%        |
-| 5   | **Commit FilterStrategy**          | 10min  | 0%     | 51%        |
+| # | Task                               | Time   | Impact | Cumulative |
+| - | ---------------------------------- | ------ | ------ | ---------- |
+| 1 | **Delete BaseRepository.go**       | 60min  | 15%    | 15%        |
+| 2 | **Fix formatting (2 files)**       | 5min   | 1%     | 16%        |
+| 3 | **Commit formatting fix**          | 5min   | 0%     | 16%        |
+| 4 | **Extract FilterStrategy pattern** | 240min | 35%    | 51%        |
+| 5 | **Commit FilterStrategy**          | 10min  | 0%     | 51%        |
 
 **⚡ After these 5 tasks (5.3 hours): 51% VALUE DELIVERED**
 
@@ -184,19 +184,19 @@
 
 **PRIORITY 2: HIGH IMPACT (Do This Week)**
 
-| #   | Task                                  | Time   | Impact | Cumulative |
-| --- | ------------------------------------- | ------ | ------ | ---------- |
-| 6   | **Split file_repository.go (part 1)** | 120min | 5%     | 56%        |
-| 7   | **Split file_repository.go (part 2)** | 120min | 5%     | 61%        |
-| 8   | **Split file_repository.go (part 3)** | 120min | 5%     | 66%        |
-| 9   | **Test file split**                   | 60min  | 0%     | 66%        |
-| 10  | **Commit file split**                 | 10min  | 0%     | 66%        |
-| 11  | **Create AgentName value object**     | 90min  | 3%     | 69%        |
-| 12  | **Create SessionName value object**   | 60min  | 2%     | 71%        |
-| 13  | **Create ProjectName value object**   | 60min  | 2%     | 73%        |
-| 14  | **Update Complaint entity**           | 90min  | 2%     | 75%        |
-| 15  | **Update all tests**                  | 120min | 0%     | 75%        |
-| 16  | **Commit value objects**              | 10min  | 0%     | 75%        |
+| #  | Task                                  | Time   | Impact | Cumulative |
+| -- | ------------------------------------- | ------ | ------ | ---------- |
+| 6  | **Split file_repository.go (part 1)** | 120min | 5%     | 56%        |
+| 7  | **Split file_repository.go (part 2)** | 120min | 5%     | 61%        |
+| 8  | **Split file_repository.go (part 3)** | 120min | 5%     | 66%        |
+| 9  | **Test file split**                   | 60min  | 0%     | 66%        |
+| 10 | **Commit file split**                 | 10min  | 0%     | 66%        |
+| 11 | **Create AgentName value object**     | 90min  | 3%     | 69%        |
+| 12 | **Create SessionName value object**   | 60min  | 2%     | 71%        |
+| 13 | **Create ProjectName value object**   | 60min  | 2%     | 73%        |
+| 14 | **Update Complaint entity**           | 90min  | 2%     | 75%        |
+| 15 | **Update all tests**                  | 120min | 0%     | 75%        |
+| 16 | **Commit value objects**              | 10min  | 0%     | 75%        |
 
 **⚡ After tasks 1-16 (18.3 hours): 75% VALUE DELIVERED**
 
@@ -204,17 +204,17 @@
 
 **PRIORITY 3: PRODUCTION READY (Do Next Week)**
 
-| #   | Task                                      | Time   | Impact | Cumulative |
-| --- | ----------------------------------------- | ------ | ------ | ---------- |
-| 17  | **Split mcp_server.go**                   | 120min | 3%     | 78%        |
-| 18  | **Investigate file_operations.go**        | 60min  | 1%     | 79%        |
-| 19  | **Extract magic number constants**        | 60min  | 1%     | 80%        |
-| 20  | **Improve repository naming**             | 45min  | 0.5%   | 80.5%      |
-| 21  | **Add Update() domain method**            | 60min  | 0.5%   | 81%        |
-| 22  | **Add FileName() domain method**          | 30min  | 0.5%   | 81.5%      |
-| 23  | **Add domain events (ComplaintFiled)**    | 90min  | 1%     | 82.5%      |
-| 24  | **Add domain events (ComplaintResolved)** | 60min  | 0.5%   | 83%        |
-| 25  | **Create EventBus implementation**        | 90min  | 1%     | 84%        |
+| #  | Task                                      | Time   | Impact | Cumulative |
+| -- | ----------------------------------------- | ------ | ------ | ---------- |
+| 17 | **Split mcp_server.go**                   | 120min | 3%     | 78%        |
+| 18 | **Investigate file_operations.go**        | 60min  | 1%     | 79%        |
+| 19 | **Extract magic number constants**        | 60min  | 1%     | 80%        |
+| 20 | **Improve repository naming**             | 45min  | 0.5%   | 80.5%      |
+| 21 | **Add Update() domain method**            | 60min  | 0.5%   | 81%        |
+| 22 | **Add FileName() domain method**          | 30min  | 0.5%   | 81.5%      |
+| 23 | **Add domain events (ComplaintFiled)**    | 90min  | 1%     | 82.5%      |
+| 24 | **Add domain events (ComplaintResolved)** | 60min  | 0.5%   | 83%        |
+| 25 | **Create EventBus implementation**        | 90min  | 1%     | 84%        |
 
 **⚡ After tasks 1-25 (28.5 hours): 84% VALUE DELIVERED**
 

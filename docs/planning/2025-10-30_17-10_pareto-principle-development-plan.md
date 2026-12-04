@@ -59,13 +59,13 @@ Based on comprehensive codebase review, our MCP server is **80% functional** but
 
 _Foundation that everything else builds upon_
 
-| ID  | Task                          | Component      | Time  | Dependencies | Success Criteria             |
-| --- | ----------------------------- | -------------- | ----- | ------------ | ---------------------------- |
-| T1  | Verify compilation            | All files      | 10min | None         | `go build` succeeds          |
-| T2  | Add basic unit tests          | domain layer   | 15min | T1           | Tests run and pass           |
-| T3  | Test MCP server functionality | delivery layer | 15min | T2           | Server responds to MCP calls |
-| T4  | Add input validation          | service layer  | 10min | T1           | Invalid inputs rejected      |
-| T5  | Add error handling            | All layers     | 10min | T1           | Errors properly propagated   |
+| ID | Task                          | Component      | Time  | Dependencies | Success Criteria             |
+| -- | ----------------------------- | -------------- | ----- | ------------ | ---------------------------- |
+| T1 | Verify compilation            | All files      | 10min | None         | `go build` succeeds          |
+| T2 | Add basic unit tests          | domain layer   | 15min | T1           | Tests run and pass           |
+| T3 | Test MCP server functionality | delivery layer | 15min | T2           | Server responds to MCP calls |
+| T4 | Add input validation          | service layer  | 10min | T1           | Invalid inputs rejected      |
+| T5 | Add error handling            | All layers     | 10min | T1           | Errors properly propagated   |
 
 **Deliverable**: Working, validated MCP server
 

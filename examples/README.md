@@ -43,7 +43,7 @@ Demonstrates various cache configuration scenarios:
 The configuration system provides compile-time guarantees:
 
 ✅ **Integer Overflow Protection**: Cache sizes limited to 1-100,000
-✅ **Enum Validation**: Only valid eviction policies accepted  
+✅ **Enum Validation**: Only valid eviction policies accepted\
 ✅ **Runtime Validation**: Invalid values rejected with clear errors
 ✅ **32-bit Safety**: No overflow risk on any architecture
 

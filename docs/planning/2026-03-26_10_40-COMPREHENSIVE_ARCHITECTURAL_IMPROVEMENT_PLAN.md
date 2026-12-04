@@ -1,7 +1,7 @@
 # Comprehensive Architectural Improvement Plan
 
-**Date:** 2026-03-26 10:40  
-**Status:** BRUTALLY HONEST ASSESSMENT  
+**Date:** 2026-03-26 10:40\
+**Status:** BRUTALLY HONEST ASSESSMENT\
 **Target:** ZERO Legacy Code, Full Architecture Compliance
 
 ---
@@ -104,52 +104,52 @@ The complaints-mcp project has successfully implemented git-based project auto-d
 
 ### Phase 1: IMMEDIATE FIXES (High Impact, Low Effort)
 
-| #   | Task                                             | Effort | Impact | Customer Value       |
-| --- | ------------------------------------------------ | ------ | ------ | -------------------- |
-| 1   | Fix Go toolchain cache corruption                | 30min  | HIGH   | Unblocks development |
-| 2   | Verify config.go "errors" are LSP artifacts      | 15min  | HIGH   | Prevents wasted time |
-| 3   | Fix import alias inconsistency (delivery vs mcp) | 15min  | MEDIUM | Code consistency     |
-| 4   | Add missing package comments (app_error.go)      | 20min  | LOW    | Lint compliance      |
-| 5   | Fix exported const comments (app_error.go)       | 20min  | LOW    | Lint compliance      |
+| # | Task                                             | Effort | Impact | Customer Value       |
+| - | ------------------------------------------------ | ------ | ------ | -------------------- |
+| 1 | Fix Go toolchain cache corruption                | 30min  | HIGH   | Unblocks development |
+| 2 | Verify config.go "errors" are LSP artifacts      | 15min  | HIGH   | Prevents wasted time |
+| 3 | Fix import alias inconsistency (delivery vs mcp) | 15min  | MEDIUM | Code consistency     |
+| 4 | Add missing package comments (app_error.go)      | 20min  | LOW    | Lint compliance      |
+| 5 | Fix exported const comments (app_error.go)       | 20min  | LOW    | Lint compliance      |
 
 ### Phase 2: ARCHITECTURE COMPLIANCE (High Impact, Medium Effort)
 
-| #   | Task                                        | Effort | Impact | Customer Value    |
-| --- | ------------------------------------------- | ------ | ------ | ----------------- |
-| 6   | Split repository.go into focused interfaces | 90min  | HIGH   | Maintainability   |
-| 7   | Split mcp_server.go into handlers/tools     | 90min  | HIGH   | Maintainability   |
-| 8   | Extract validation to dedicated package     | 60min  | MEDIUM | Reusability       |
-| 9   | Create service layer tests                  | 90min  | HIGH   | Quality assurance |
-| 10  | Create repository layer tests               | 90min  | HIGH   | Quality assurance |
+| #  | Task                                        | Effort | Impact | Customer Value    |
+| -- | ------------------------------------------- | ------ | ------ | ----------------- |
+| 6  | Split repository.go into focused interfaces | 90min  | HIGH   | Maintainability   |
+| 7  | Split mcp_server.go into handlers/tools     | 90min  | HIGH   | Maintainability   |
+| 8  | Extract validation to dedicated package     | 60min  | MEDIUM | Reusability       |
+| 9  | Create service layer tests                  | 90min  | HIGH   | Quality assurance |
+| 10 | Create repository layer tests               | 90min  | HIGH   | Quality assurance |
 
 ### Phase 3: LIBRARY INTEGRATION (Medium Impact, Medium Effort)
 
-| #   | Task                                           | Effort | Impact | Customer Value      |
-| --- | ---------------------------------------------- | ------ | ------ | ------------------- |
-| 11  | Add samber/lo for functional operations        | 60min  | MEDIUM | Cleaner code        |
-| 12  | Refactor loops to use samber/lo                | 90min  | MEDIUM | FP patterns         |
-| 13  | Add samber/mo for Railway Oriented Programming | 60min  | MEDIUM | Error handling      |
-| 14  | Implement samber/do DI container               | 90min  | HIGH   | Better architecture |
-| 15  | Migrate services to DI container               | 90min  | HIGH   | Testability         |
+| #  | Task                                           | Effort | Impact | Customer Value      |
+| -- | ---------------------------------------------- | ------ | ------ | ------------------- |
+| 11 | Add samber/lo for functional operations        | 60min  | MEDIUM | Cleaner code        |
+| 12 | Refactor loops to use samber/lo                | 90min  | MEDIUM | FP patterns         |
+| 13 | Add samber/mo for Railway Oriented Programming | 60min  | MEDIUM | Error handling      |
+| 14 | Implement samber/do DI container               | 90min  | HIGH   | Better architecture |
+| 15 | Migrate services to DI container               | 90min  | HIGH   | Testability         |
 
 ### Phase 4: ERROR HANDLING MODERNIZATION (High Impact, High Effort)
 
-| #   | Task                                               | Effort | Impact | Customer Value |
-| --- | -------------------------------------------------- | ------ | ------ | -------------- |
-| 16  | Audit all error creation points                    | 60min  | HIGH   | Reliability    |
-| 17  | Migrate to UserFriendlyError (uniflow/cockroachdb) | 120min | HIGH   | Better UX      |
-| 18  | Add structured error logging                       | 60min  | MEDIUM | Observability  |
-| 19  | Implement error tracing integration                | 60min  | MEDIUM | Debugging      |
-| 20  | Add error metrics collection                       | 60min  | LOW    | Monitoring     |
+| #  | Task                                               | Effort | Impact | Customer Value |
+| -- | -------------------------------------------------- | ------ | ------ | -------------- |
+| 16 | Audit all error creation points                    | 60min  | HIGH   | Reliability    |
+| 17 | Migrate to UserFriendlyError (uniflow/cockroachdb) | 120min | HIGH   | Better UX      |
+| 18 | Add structured error logging                       | 60min  | MEDIUM | Observability  |
+| 19 | Implement error tracing integration                | 60min  | MEDIUM | Debugging      |
+| 20 | Add error metrics collection                       | 60min  | LOW    | Monitoring     |
 
 ### Phase 5: TYPE SAFETY ENHANCEMENT (High Impact, Medium Effort)
 
-| #   | Task                          | Effort | Impact | Customer Value |
-| --- | ----------------------------- | ------ | ------ | -------------- |
-| 21  | Audit phantom type usage      | 45min  | HIGH   | Type safety    |
-| 22  | Add missing phantom types     | 60min  | HIGH   | Consistency    |
-| 23  | Implement generic constraints | 60min  | MEDIUM | Flexibility    |
-| 24  | Add compile-time assertions   | 45min  | LOW    | Safety         |
+| #  | Task                          | Effort | Impact | Customer Value |
+| -- | ----------------------------- | ------ | ------ | -------------- |
+| 21 | Audit phantom type usage      | 45min  | HIGH   | Type safety    |
+| 22 | Add missing phantom types     | 60min  | HIGH   | Consistency    |
+| 23 | Implement generic constraints | 60min  | MEDIUM | Flexibility    |
+| 24 | Add compile-time assertions   | 45min  | LOW    | Safety         |
 
 ---
 
@@ -325,6 +325,6 @@ This plan addresses the **brutal truth**: We built a working feature but violate
 
 **Next Action**: Start with Phase 1, Task 1.1 (Fix toolchain cache)
 
-**Estimated Total Time**: 16-20 hours  
-**Recommended Pace**: 2-3 hours/day over 1 week  
+**Estimated Total Time**: 16-20 hours\
+**Recommended Pace**: 2-3 hours/day over 1 week\
 **Commit Frequency**: After EVERY micro-task (≤12 min)

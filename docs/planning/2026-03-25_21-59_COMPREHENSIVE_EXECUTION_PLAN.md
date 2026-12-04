@@ -1,7 +1,7 @@
 # Comprehensive Multi-Step Execution Plan
 
-**Date:** 2026-03-25 21:59  
-**Status:** Planning Phase  
+**Date:** 2026-03-25 21:59\
+**Status:** Planning Phase\
 **Objective:** Systematic improvement of complaints-mcp with high-impact, low-effort prioritization
 
 ---
@@ -40,9 +40,9 @@
 
 #### Step 0.1: Fix the 5 Failing BDD Tests
 
-**Files:** `features/bdd/*_test.go`  
-**Work:** Medium (2-3 hours)  
-**Impact:** High (90% → 100% test pass rate)  
+**Files:** `features/bdd/*_test.go`\
+**Work:** Medium (2-3 hours)\
+**Impact:** High (90% → 100% test pass rate)\
 **Existing Code:** Test setup exists, just needs proper fixture data
 
 **Action:**
@@ -57,7 +57,7 @@
 
 #### Step 0.2: Clear Go Module Cache & Fix LSP
 
-**Work:** Low (15 minutes)  
+**Work:** Low (15 minutes)\
 **Impact:** High (fixes IDE errors)
 
 **Action:**
@@ -73,9 +73,9 @@ go mod download
 
 #### Step 0.3: Add Pagination Types
 
-**File:** `internal/types/pagination.go` (NEW)  
-**Work:** Low (30 minutes)  
-**Impact:** Medium (standardizes pagination)  
+**File:** `internal/types/pagination.go` (NEW)\
+**Work:** Low (30 minutes)\
+**Impact:** Medium (standardizes pagination)\
 **Library Option:** Could use `github.com/pilagod/gorm-cursor-paginator` but better to keep simple
 
 **Proposed Types:**
@@ -105,9 +105,9 @@ type PageResponse[T any] struct {
 
 #### Step 1.1: Fix Field Naming Inconsistency
 
-**File:** `internal/domain/complaint.go`  
-**Work:** Low (1 hour)  
-**Impact:** Medium (clarity)  
+**File:** `internal/domain/complaint.go`\
+**Work:** Low (1 hour)\
+**Impact:** Medium (clarity)\
 **Breaking Change:** Yes (JSON field name change)
 
 **Action:**
@@ -126,9 +126,9 @@ ProjectID ProjectID `json:"project_id"`
 
 #### Step 1.2: Add Request/Response DTOs
 
-**File:** `internal/delivery/mcp/dto.go`  
-**Work:** Medium (2 hours)  
-**Impact:** High (API contract clarity)  
+**File:** `internal/delivery/mcp/dto.go`\
+**Work:** Medium (2 hours)\
+**Impact:** High (API contract clarity)\
 **Existing Code:** Basic DTOs exist, need expansion
 
 **Proposed DTOs:**
@@ -160,9 +160,9 @@ type FileComplaintResponse struct {
 
 #### Step 1.3: Integrate Structured Validation Library
 
-**Files:** `internal/domain/*.go`, `internal/delivery/mcp/dto.go`  
-**Work:** Medium (3 hours)  
-**Impact:** High (removes boilerplate, adds validation rules)  
+**Files:** `internal/domain/*.go`, `internal/delivery/mcp/dto.go`\
+**Work:** Medium (3 hours)\
+**Impact:** High (removes boilerplate, adds validation rules)\
 **Library:** `github.com/go-playground/validator/v10` - industry standard
 
 **Benefits:**
@@ -191,9 +191,9 @@ func (r *FileComplaintRequest) Validate() error {
 
 #### Step 2.1: Create Service Error Wrappers
 
-**File:** `internal/service/errors.go` (NEW)  
-**Work:** Low (1 hour)  
-**Impact:** High (consistent error handling)  
+**File:** `internal/service/errors.go` (NEW)\
+**Work:** Low (1 hour)\
+**Impact:** High (consistent error handling)\
 **Existing Code:** `internal/errors/app_error.go` exists but not used in service
 
 **Action:**
@@ -214,8 +214,8 @@ func WrapRepositoryError(op string, err error) error {
 
 #### Step 2.2: Add Error Middleware/Interceptor
 
-**File:** `internal/delivery/mcp/middleware.go` (NEW)  
-**Work:** Medium (2 hours)  
+**File:** `internal/delivery/mcp/middleware.go` (NEW)\
+**Work:** Medium (2 hours)\
 **Impact:** Medium (consistent error responses)
 
 **Action:** Create MCP middleware that converts apperrors to proper MCP error responses
@@ -226,8 +226,8 @@ func WrapRepositoryError(op string, err error) error {
 
 #### Step 3.1: Add Count Methods
 
-**Files:** `internal/repo/repository.go`  
-**Work:** Low (1 hour)  
+**Files:** `internal/repo/repository.go`\
+**Work:** Low (1 hour)\
 **Impact:** Medium (needed for pagination)
 
 **Add to Interface:**
@@ -243,8 +243,8 @@ CountUnresolved(ctx context.Context) (int64, error)
 
 #### Step 3.2: Add Bulk Operations
 
-**Files:** `internal/repo/repository.go`  
-**Work:** Medium (2 hours)  
+**Files:** `internal/repo/repository.go`\
+**Work:** Medium (2 hours)\
 **Impact:** Low-Medium (performance for batch operations)
 
 **Add to Interface:**
@@ -258,9 +258,9 @@ DeleteBatch(ctx context.Context, ids []domain.ComplaintID) error
 
 #### Step 3.3: Implement Specification Pattern for Search
 
-**File:** `internal/repo/specification.go` (NEW)  
-**Work:** Medium-High (4 hours)  
-**Impact:** High (cleaner search/filter logic)  
+**File:** `internal/repo/specification.go` (NEW)\
+**Work:** Medium-High (4 hours)\
+**Impact:** High (cleaner search/filter logic)\
 **Library Reference:** Similar to `github.com/kentaro/gormspec` but for file-based
 
 **Proposed Design:**
@@ -291,9 +291,9 @@ type ProjectSpecification struct {
 
 #### Step 4.1: Add Structured Logging to Service Layer
 
-**Files:** `internal/service/service.go`  
-**Work:** Medium (2 hours)  
-**Impact:** High (observability)  
+**Files:** `internal/service/service.go`\
+**Work:** Medium (2 hours)\
+**Impact:** High (observability)\
 **Existing Code:** Logger passed to MCP server but not service
 
 **Action:**
@@ -306,8 +306,8 @@ type ProjectSpecification struct {
 
 #### Step 4.2: Integrate Tracing with Logging
 
-**Files:** `internal/tracing/*.go`, `internal/service/service.go`  
-**Work:** Medium (2 hours)  
+**Files:** `internal/tracing/*.go`, `internal/service/service.go`\
+**Work:** Medium (2 hours)\
 **Impact:** Medium (distributed tracing)
 
 **Action:**
@@ -322,8 +322,8 @@ type ProjectSpecification struct {
 
 #### Step 5.1: Add Test Fixtures Package
 
-**File:** `internal/testutil/fixtures.go` (NEW)  
-**Work:** Medium (2 hours)  
+**File:** `internal/testutil/fixtures.go` (NEW)\
+**Work:** Medium (2 hours)\
 **Impact:** High (DRY test data)
 
 **Action:**
@@ -339,9 +339,9 @@ func NewTestRepository(t *testing.T) repo.Repository
 
 #### Step 5.2: Add Contract Tests
 
-**Files:** `internal/delivery/mcp/contract_test.go` (NEW)  
-**Work:** Medium-High (3 hours)  
-**Impact:** High (API stability)  
+**Files:** `internal/delivery/mcp/contract_test.go` (NEW)\
+**Work:** Medium-High (3 hours)\
+**Impact:** High (API stability)\
 **Library:** Use existing Ginkgo/Gomega
 
 **Action:**
@@ -353,9 +353,9 @@ Test that DTOs serialize/deserialize correctly and match domain models
 
 #### Step 6.1: Implement Project Auto-Detection
 
-**Files:** `internal/service/detection.go` (NEW)  
-**Work:** High (6 hours)  
-**Impact:** Very High (key feature)  
+**Files:** `internal/service/detection.go` (NEW)\
+**Work:** High (6 hours)\
+**Impact:** Very High (key feature)\
 **Library:** `github.com/go-git/go-git/v5` - already planned
 
 **Algorithm:**
@@ -372,9 +372,9 @@ Test that DTOs serialize/deserialize correctly and match domain models
 
 #### Step 6.2: Add Caching Layer Improvements
 
-**Files:** `internal/types/cache.go`  
-**Work:** Medium (3 hours)  
-**Impact:** Medium (performance)  
+**Files:** `internal/types/cache.go`\
+**Work:** Medium (3 hours)\
+**Impact:** Medium (performance)\
 **Library:** Could use `github.com/patrickmn/go-cache` but we have custom LRU
 
 **Improvements:**
@@ -387,9 +387,9 @@ Test that DTOs serialize/deserialize correctly and match domain models
 
 #### Step 6.3: Add Full-Text Search
 
-**Files:** `internal/search/` (NEW PACKAGE)  
-**Work:** High (6 hours)  
-**Impact:** High (user experience)  
+**Files:** `internal/search/` (NEW PACKAGE)\
+**Work:** High (6 hours)\
+**Impact:** High (user experience)\
 **Library:** `github.com/blevesearch/bleve` - excellent Go search library
 
 **Action:**
@@ -506,44 +506,44 @@ type Specification[T any] interface {
 
 ### Validation
 
-**Library:** `github.com/go-playground/validator/v10`  
-**Why:** Industry standard, 17k+ stars, tag-based, extensible  
+**Library:** `github.com/go-playground/validator/v10`\
+**Why:** Industry standard, 17k+ stars, tag-based, extensible\
 **Use For:** Request DTO validation, domain model validation
 
 ### Git Operations
 
-**Library:** `github.com/go-git/go-git/v5`  
-**Why:** Pure Go, no CGO, comprehensive  
+**Library:** `github.com/go-git/go-git/v5`\
+**Why:** Pure Go, no CGO, comprehensive\
 **Use For:** Project auto-detection
 
 ### Full-Text Search
 
-**Library:** `github.com/blevesearch/bleve`  
-**Why:** Leading Go search library, supports faceting, aggregations  
+**Library:** `github.com/blevesearch/bleve`\
+**Why:** Leading Go search library, supports faceting, aggregations\
 **Use For:** Complaint search functionality
 
 ### Caching (Alternative)
 
-**Library:** `github.com/patrickmn/go-cache`  
-**Why:** Simple, TTL support, thread-safe  
+**Library:** `github.com/patrickmn/go-cache`\
+**Why:** Simple, TTL support, thread-safe\
 **Consider:** If our LRU cache needs TTL
 
 ### Pagination (Alternative)
 
-**Library:** `github.com/pilagod/gorm-cursor-paginator`  
-**Why:** Cursor-based pagination (better for real-time)  
+**Library:** `github.com/pilagod/gorm-cursor-paginator`\
+**Why:** Cursor-based pagination (better for real-time)\
 **Consider:** If we add SQL backend
 
 ### Result/Option Types
 
-**Library:** `github.com/samber/mo`  
-**Why:** Comprehensive monads (Option, Result, Either)  
+**Library:** `github.com/samber/mo`\
+**Why:** Comprehensive monads (Option, Result, Either)\
 **Consider:** Adding functional programming patterns
 
 ### Testing
 
-**Library:** `github.com/stretchr/testify`  
-**Already Using:** ✓  
+**Library:** `github.com/stretchr/testify`\
+**Already Using:** ✓\
 **Add:** `github.com/vektra/mockery/v2` for mocks
 
 ---
@@ -611,5 +611,5 @@ type Specification[T any] interface {
 
 ---
 
-**End of Plan**  
+**End of Plan**\
 **Ready for Execution**
