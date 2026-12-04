@@ -5,7 +5,7 @@ go 1.27
 require (
 	charm.land/log/v2 v2.0.0
 	github.com/adrg/xdg v0.5.3
-	github.com/go-git/go-git/v5 v5.19.1
+	github.com/go-git/go-git/v5 v5.19.2
 	github.com/gofrs/uuid v4.4.0+incompatible
 	github.com/larsartmann/go-branded-id v0.3.0
 	github.com/modelcontextprotocol/go-sdk v1.6.1
@@ -85,8 +85,8 @@ require (
 	golang.org/x/oauth2 v0.36.0 // indirect
 	golang.org/x/sync v0.21.0 // indirect
 	golang.org/x/sys v0.46.0 // indirect
-	golang.org/x/text v0.38.0 // indirect
-	golang.org/x/tools v0.46.0 // indirect
+	golang.org/x/text v0.39.0 // indirect
+	golang.org/x/tools v0.47.0 // indirect
 	gopkg.in/warnings.v0 v0.1.2 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
