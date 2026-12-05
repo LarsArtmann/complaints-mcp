@@ -23,7 +23,7 @@ Rewritten for modern MCP clients. Records written by 0.1.0 are read when they pa
 - A CI workflow that builds, vets and tests on every pull request.
 - Release artifacts are signed with a Sigstore bundle (one `.sigstore.json` file per asset).
 
-[0.2.0] has no artifacts: its release workflow failed at signing before anything was published. Use 0.2.1.
+Version 0.2.0 has no artifacts: its release workflow failed at signing before anything was published. Use 0.2.1.
 
 ### Changed
 
