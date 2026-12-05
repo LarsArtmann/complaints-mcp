@@ -1,27 +1,36 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
+All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+Rewritten for modern MCP clients. Records written by 0.1.0 are read when they pass validation; the storage layout (one JSON file per complaint id) is unchanged.
+
 ### Added
 
-- Initial project structure
+- Server instructions that tell the model when to file and to check for duplicates first.
+- A `triage` prompt that walks the owner through the open complaints.
+- Tool annotations: `list_complaints` and `get_complaint` are read-only, `file_complaint` is additive.
+- JSON schema constraints on every tool input, derived from the domain limits.
+- Repeated reports of the same problem fold into the open complaint and raise its occurrence count.
+- `complaints-mcp serve`, `list`, `show`, `resolve` and `file` commands; the bare binary serves MCP when stdin is a pipe.
+- Project label detection from the git remote (`owner/repo`).
+- Atomic writes with file mode `0600` and a lock file for concurrent writers.
+- A CI workflow that builds, vets and tests on every pull request.
 
 ### Changed
 
-### Deprecated
+- The tools are `file_complaint`, `list_complaints`, `get_complaint` and `resolve_complaint`.
+- `list_complaints` returns every status by default, newest first, 20 at a time (100 at most).
+- Configuration comes from flags and `COMPLAINTS_MCP_*` environment variables only; config files are no longer read.
+- The data directory defaults to `$XDG_DATA_HOME/complaints-mcp`.
+- Closed complaints are `resolved` or `rejected` and cannot be reopened.
 
 ### Removed
 
-### Fixed
-
-### Security
+- Caching, tracing, HTML and Markdown export, the LLM enhancement pipeline and the dual project and global stores.
+- The config file layer, `validator`, `testify`, OpenTelemetry and several other dependencies.
 
 ## [0.1.0] - 2026-01-01
 
-### Added
-
-- Initial release
+- Initial release.

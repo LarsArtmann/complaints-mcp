@@ -2,26 +2,16 @@
 
 ## Supported Versions
 
-| Version          | Supported  |
-| ---------------- | ---------- |
-| v0.1.0 | ✅ Current |
-
-Only the latest release receives security fixes. Please update to the latest
-version before reporting issues found in older releases.
+| Version        | Supported |
+| -------------- | --------- |
+| latest release | yes       |
+| older releases | no        |
 
 ## Reporting a Vulnerability
 
-Please do **not** open public issues for security problems. Report privately instead:
-- **GitHub Security Advisory**: https://github.com/LarsArtmann/complaints-mcp/security/advisories/new
+Do not open a public issue for a security problem. Report it privately through a [GitHub security advisory](https://github.com/LarsArtmann/complaints-mcp/security/advisories/new).
 
-### What to include
-
-- Vulnerability type and severity
-- Steps to reproduce
-- Potential impact
-- Proof of concept (if available)
-
-### Response commitments
+Include the vulnerability type, steps to reproduce, the impact and a proof of concept if you have one.
 
 | Phase            | Timeline                    |
 | ---------------- | --------------------------- |
@@ -29,12 +19,21 @@ Please do **not** open public issues for security problems. Report privately ins
 | Triage           | Within 72 hours             |
 | Disclosure       | Coordinated, within 90 days |
 
+## What this program does with data
+
+- Complaints are stored as plain JSON files with mode `0600` in the data directory and are never sent anywhere.
+- The server writes to stdout only to answer its MCP client; logs go to stderr.
+- It runs with the permissions of the user who starts it and writes only inside the data directory.
+
+Report anything that makes it write elsewhere, expose stored text to another process, or execute input.
+
 ## Security Practices
 
-- All changes are code-reviewed before merge
-- Automated security scanning runs in CI
-- Dependencies are kept up to date
+How the codebase is engineered against untrusted input:
 
----
-
-_Maintained with [securitymd](https://github.com/LarsArtmann/securitymd). Last updated: 2026-12-03._
+- **No network listener** — the server speaks MCP over stdio only, started by its MCP client. Nothing can reach it over a port.
+- **Bounded input** — every tool argument has a maximum length in its JSON schema and is validated again in the domain layer before anything is stored; an identifier must be a canonical UUID.
+- **Input never becomes a path** — stored files are named after the server-generated UUID, never after submitted text, so no argument can direct a write outside the data directory.
+- **No shell** — the only external program is `git`, called with fixed arguments for `config` lookups and a timeout, never through a shell.
+- **Narrow file permissions** — the data directory is created with mode `0750` and each complaint with `0600`.
+- **CI gates** — every push builds, runs `go vet` and the full test suite under the race detector.

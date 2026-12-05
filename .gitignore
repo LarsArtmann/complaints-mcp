@@ -1,5 +1,5 @@
 # Binaries
-complaints-mcp
+/complaints-mcp
 *.exe
 *.exe~
 *.dll
@@ -36,7 +36,6 @@ Thumbs.db
 # Claude/LLM local configuration
 .claude/settings.local.json
 
-/server
 # Dependencies
 node_modules/
 # Sensitive files

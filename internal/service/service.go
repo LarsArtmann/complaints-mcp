@@ -1,255 +1,219 @@
+// Package service holds the use cases of the complaint inbox: filing with
+// duplicate folding, listing, reading and resolving complaints.
 package service
 
 import (
 	"context"
-	"errors"
-	"fmt"
-	"os"
+	"slices"
+	"strings"
 	"time"
 
-	v2 "charm.land/log/v2"
+	"github.com/cockroachdb/errors"
+
 	"github.com/larsartmann/complaints-mcp/internal/domain"
-	"github.com/larsartmann/complaints-mcp/internal/projectdetect"
 	"github.com/larsartmann/complaints-mcp/internal/repo"
-	"github.com/larsartmann/complaints-mcp/internal/tracing"
 )
 
-// ProjectDetector defines the interface for project detection.
-type ProjectDetector interface {
-	Detect(ctx context.Context, workingDir string) (*projectdetect.ProjectInfo, error)
+const (
+	// DefaultLimit is the number of complaints a listing returns when the
+	// filter sets no limit.
+	DefaultLimit = 20
+	// MaxLimit is the largest number of complaints a listing returns.
+	MaxLimit = 100
+)
+
+// Page is one page of a listing.
+type Page struct {
+	// Complaints are the returned matches, newest first.
+	Complaints []domain.Complaint
+	// Total counts the complaints that match the filter, before the limit.
+	Total int
 }
 
-// ComplaintService handles complaint business logic.
-type ComplaintService struct {
-	repo            repo.Repository
-	tracer          tracing.Tracer
-	logger          *v2.Logger
-	projectDetector ProjectDetector
+// Service is the complaint inbox.
+type Service struct {
+	store repo.Store
 }
 
-// NewComplaintService creates a new complaint service.
-func NewComplaintService(repository repo.Repository, tracer tracing.Tracer) *ComplaintService {
-	level, _ := v2.ParseLevel("info")
-
-	return &ComplaintService{
-		repo:            repository,
-		tracer:          tracer,
-		logger:          v2.NewWithOptions(os.Stderr, v2.Options{Level: level}),
-		projectDetector: projectdetect.NewGitDetector(),
-	}
+// New returns a service that stores complaints in store.
+func New(store repo.Store) *Service {
+	return &Service{store: store}
 }
 
-// NewComplaintServiceWithDetector creates a new complaint service with a custom detector.
-func NewComplaintServiceWithDetector(
-	repository repo.Repository,
-	tracer tracing.Tracer,
-	detector ProjectDetector,
-) *ComplaintService {
-	level, _ := v2.ParseLevel("info")
+// File stores a new complaint, or folds the report into the open complaint of
+// the same project that has the same normalized problem text. folded reports
+// that an existing complaint was updated instead of a new one created.
+func (s *Service) File(ctx context.Context, draft domain.Draft) (domain.Complaint, bool, error) {
+	var (
+		stored domain.Complaint
+		folded bool
+	)
 
-	return &ComplaintService{
-		repo:            repository,
-		tracer:          tracer,
-		logger:          v2.NewWithOptions(os.Stderr, v2.Options{Level: level}),
-		projectDetector: detector,
-	}
-}
-
-// CreateComplaint creates a new complaint.
-// If projectName is empty, it will be auto-detected from the git repository at workingDir.
-func (s *ComplaintService) CreateComplaint(
-	ctx context.Context,
-	agentName, sessionName, taskDescription, contextInfo, missingInfo, confusedBy, futureWishes string,
-	severity domain.Severity,
-	projectName, workingDir string,
-) (*domain.Complaint, error) {
-	// Validate required fields
-	if agentName == "" {
-		return nil, fmt.Errorf(
-			"agentName=%q, taskDescription=%q, contextInfo=%q, missingInfo=%q, confusedBy=%q, futureWishes=%q, severity=%v: %w",
-			agentName,
-			taskDescription,
-			contextInfo,
-			missingInfo,
-			confusedBy,
-			futureWishes,
-			severity,
-			errors.New("agent name is required"),
-		)
-	}
-
-	if sessionName == "" {
-		return nil, fmt.Errorf(
-			"agentName=%q, sessionName=%q, taskDescription=%q, contextInfo=%q, missingInfo=%q, confusedBy=%q, futureWishes=%q, severity=%v: %w",
-			agentName,
-			sessionName,
-			taskDescription,
-			contextInfo,
-			missingInfo,
-			confusedBy,
-			futureWishes,
-			severity,
-			errors.New("session name is required"),
-		)
-	}
-
-	// Auto-detect project if not provided
-	if projectName == "" && workingDir != "" {
-		info, err := s.projectDetector.Detect(ctx, workingDir)
+	err := s.update(ctx, func(tx repo.Tx) error {
+		existing, err := tx.List()
 		if err != nil {
-			s.logger.Warn("Failed to auto-detect project", "error", err, "workingDir", workingDir)
-			// Continue with empty project name - it will fail validation below if truly required
-		} else {
-			projectName = info.Name
-			s.logger.Info("Auto-detected project", "project", projectName, "remote", info.RemoteURL)
+			return errors.Wrap(err, "list stored complaints")
+		}
+
+		match, found := findDuplicate(existing, draft)
+		if found {
+			match.RegisterOccurrence(time.Now())
+
+			if err := tx.Put(match); err != nil {
+				return errors.Wrap(err, "store the repeated complaint")
+			}
+
+			stored, folded = match, true
+
+			return nil
+		}
+
+		complaint, err := domain.NewComplaint(draft, time.Now())
+		if err != nil {
+			return err
+		}
+
+		if err := tx.Put(complaint); err != nil {
+			return errors.Wrap(err, "store the new complaint")
+		}
+
+		stored = complaint
+
+		return nil
+	})
+	if err != nil {
+		return domain.Complaint{}, false, err
+	}
+
+	return stored, folded, nil
+}
+
+func findDuplicate(complaints []domain.Complaint, draft domain.Draft) (domain.Complaint, bool) {
+	for _, complaint := range complaints {
+		if complaint.IsOpen() && complaint.Project == draft.Project &&
+			complaint.MatchesProblem(draft.Problem) {
+			return complaint, true
 		}
 	}
 
-	if projectName == "" {
-		return nil, fmt.Errorf(
-			"agentName=%q, sessionName=%q, taskDescription=%q, contextInfo=%q, missingInfo=%q, confusedBy=%q, futureWishes=%q, severity=%v, projectName=%q, workingDir=%q: %w",
-			agentName,
-			sessionName,
-			taskDescription,
-			contextInfo,
-			missingInfo,
-			confusedBy,
-			futureWishes,
-			severity,
-			projectName,
-			workingDir,
-			errors.New("project name is required (could not auto-detect from git)"),
-		)
+	return domain.Complaint{}, false
+}
+
+// List returns the complaints that match filter, newest first, at most
+// filter.Limit of them. Total counts every match.
+func (s *Service) List(ctx context.Context, filter Filter) (Page, error) {
+	if err := s.ready(); err != nil {
+		return Page{}, err
 	}
 
-	// Generate phantom type ID
-	id, err := domain.NewComplaintID()
+	stored, err := s.store.List(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("failed to generate complaint ID: %w", err)
+		return Page{}, errors.Wrap(err, "list stored complaints")
 	}
 
-	// Parse phantom types from strings
-	agentID, err := domain.ParseAgentID(agentName)
+	matches := make([]domain.Complaint, 0, len(stored))
+	for _, complaint := range stored {
+		if filter.Matches(complaint) {
+			matches = append(matches, complaint)
+		}
+	}
+
+	sortNewestFirst(matches)
+
+	return Page{Complaints: matches[:min(filter.Limited(), len(matches))], Total: len(matches)}, nil
+}
+
+func sortNewestFirst(complaints []domain.Complaint) {
+	slices.SortFunc(complaints, func(older, newer domain.Complaint) int {
+		if order := newer.UpdatedAt.Compare(older.UpdatedAt); order != 0 {
+			return order
+		}
+
+		return strings.Compare(newer.ID.String(), older.ID.String())
+	})
+}
+
+// Get returns the complaint with the given identifier.
+func (s *Service) Get(ctx context.Context, id domain.ComplaintID) (domain.Complaint, error) {
+	if err := s.ready(); err != nil {
+		return domain.Complaint{}, err
+	}
+
+	complaint, err := s.store.Get(ctx, id)
 	if err != nil {
-		return nil, fmt.Errorf("agentName=%q: %w", agentName, err)
-	}
-
-	sessionID, err := domain.ParseSessionID(sessionName)
-	if err != nil {
-		return nil, fmt.Errorf("sessionName=%q: %w", sessionName, err)
-	}
-
-	projectID, err := domain.ParseProjectID(projectName)
-	if err != nil {
-		return nil, fmt.Errorf("projectName=%q: %w", projectName, err)
-	}
-
-	// Create complaint with phantom type ID
-	complaint := &domain.Complaint{
-		ID:              id,
-		AgentID:         agentID,
-		SessionID:       sessionID,
-		ProjectID:       projectID,
-		TaskDescription: taskDescription,
-		ContextInfo:     contextInfo,
-		MissingInfo:     missingInfo,
-		ConfusedBy:      confusedBy,
-		FutureWishes:    futureWishes,
-		Severity:        severity,
-		Timestamp:       time.Now(),
-		ResolutionState: domain.ResolutionStateOpen,
-	}
-
-	if err := complaint.Validate(); err != nil {
-		return nil, fmt.Errorf("invalid complaint: %w", err)
-	}
-
-	if err := s.repo.Save(ctx, complaint); err != nil {
-		return nil, fmt.Errorf("failed to save complaint: %w", err)
+		return domain.Complaint{}, errors.Wrap(err, "read the stored complaint")
 	}
 
 	return complaint, nil
 }
 
-// GetComplaint retrieves a complaint by ID.
-func (s *ComplaintService) GetComplaint(
+// Resolve applies a triage decision to an open complaint and returns the
+// stored result.
+func (s *Service) Resolve(
 	ctx context.Context,
 	id domain.ComplaintID,
-) (*domain.Complaint, error) {
-	return s.repo.FindByID(ctx, id)
-}
+	decision Decision,
+) (domain.Complaint, error) {
+	var stored domain.Complaint
 
-// ListComplaints retrieves a list of complaints.
-func (s *ComplaintService) ListComplaints(
-	ctx context.Context,
-	limit, offset int,
-) ([]*domain.Complaint, error) {
-	return s.repo.FindAll(ctx, limit, offset)
-}
+	err := s.update(ctx, func(tx repo.Tx) error {
+		complaint, err := tx.Get(id)
+		if err != nil {
+			return errors.Wrap(err, "read the stored complaint")
+		}
 
-// ResolveComplaint marks a complaint as resolved.
-func (s *ComplaintService) ResolveComplaint(
-	ctx context.Context,
-	id domain.ComplaintID,
-	resolvedBy string,
-) (*domain.Complaint, error) {
-	complaint, err := s.repo.FindByID(ctx, id)
+		if err := complaint.Resolve(decision.Status, decision.Resolution, decision.By, time.Now()); err != nil {
+			return err
+		}
+
+		if err := tx.Put(complaint); err != nil {
+			return errors.Wrap(err, "store the resolved complaint")
+		}
+
+		stored = complaint
+
+		return nil
+	})
 	if err != nil {
-		return nil, fmt.Errorf("failed to find complaint id=%v: %w", id, err)
+		return domain.Complaint{}, err
 	}
 
-	if err := complaint.Resolve(resolvedBy); err != nil {
-		return nil, fmt.Errorf("resolvedBy=%q: %w", resolvedBy, err)
+	return stored, nil
+}
+
+func (s *Service) update(ctx context.Context, fn func(tx repo.Tx) error) error {
+	if err := s.ready(); err != nil {
+		return err
 	}
 
-	if err := s.repo.Update(ctx, complaint); err != nil {
-		return nil, fmt.Errorf("failed to update complaint: %w", err)
+	if err := s.store.Update(ctx, fn); err != nil {
+		if isCallerError(err) {
+			return err //nolint:wrapcheck // caller errors are passed through so callers can match them
+		}
+
+		return errors.Wrap(err, "update the complaint store")
 	}
 
-	return complaint, nil
+	return nil
 }
 
-// GetFilePaths returns file and docs paths for a complaint.
-func (s *ComplaintService) GetFilePaths(
-	ctx context.Context,
-	id domain.ComplaintID,
-) (filePath, docsPath string, err error) {
-	filePath, err = s.repo.GetFilePath(ctx, id)
-	if err != nil {
-		return "", "", fmt.Errorf("failed to get file path id=%v: %w", id, err)
+var errNoStore = errors.New("the complaint service has no store")
+
+func (s *Service) ready() error {
+	if s == nil || s.store == nil {
+		return errNoStore
 	}
 
-	docsPath, err = s.repo.GetDocsPath(ctx, id)
-	if err != nil {
-		return "", "", fmt.Errorf("failed to get docs path id=%v: %w", id, err)
-	}
-
-	return filePath, docsPath, nil
+	return nil
 }
 
-// Repository returns the underlying repository.
-func (s *ComplaintService) Repository() repo.Repository {
-	return s.repo
-}
+func isCallerError(err error) bool {
+	var (
+		validation *domain.ValidationError
+		notOpen    *domain.NotOpenError
+	)
 
-// GetCacheStats returns cache statistics.
-func (s *ComplaintService) GetCacheStats() repo.CacheStats {
-	return s.repo.GetCacheStats()
-}
-
-// SearchComplaints searches complaints by text query.
-func (s *ComplaintService) SearchComplaints(
-	ctx context.Context,
-	query string,
-	limit int,
-) ([]*domain.Complaint, error) {
-	return s.repo.Search(ctx, query, limit)
-}
-
-// ListUnresolvedComplaints retrieves unresolved complaints.
-func (s *ComplaintService) ListUnresolvedComplaints(
-	ctx context.Context,
-	limit int,
-) ([]*domain.Complaint, error) {
-	return s.repo.FindUnresolved(ctx, limit)
+	return errors.As(err, &validation) ||
+		errors.As(err, &notOpen) ||
+		errors.Is(err, repo.ErrNotFound)
 }

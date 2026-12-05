@@ -1,202 +1,263 @@
 package domain
 
 import (
-	"errors"
-	"fmt"
-	"regexp"
+	"strconv"
+	"strings"
 	"time"
+	"unicode/utf8"
 
-	"github.com/gofrs/uuid"
-	brandid "github.com/larsartmann/go-branded-id"
+	"github.com/cockroachdb/errors"
 )
 
-// ComplaintBrand is the phantom type brand for ComplaintID.
-type ComplaintBrand struct{}
-
-func (ComplaintBrand) Name() string { return "Complaint" }
-
-// ComplaintID represents a unique complaint identifier using branded ID type.
-type ComplaintID = brandid.ID[ComplaintBrand, string]
-
-// UUID v4 pattern for validation.
-var complaintIDPattern = regexp.MustCompile(
-	`^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`,
-)
-
-var complaintIDValidation = newIDValidation(
-	complaintIDPattern,
-	"ComplaintID",
-)
-
-// NewComplaintID creates a new valid ComplaintID with UUID v4 format.
-func NewComplaintID() (ComplaintID, error) {
-	uuidValue, err := uuid.NewV4()
-	if err != nil {
-		return brandid.NewID[ComplaintBrand](
-				"",
-			), fmt.Errorf(
-				"failed to generate ComplaintID: %w",
-				err,
-			)
-	}
-
-	return brandid.NewID[ComplaintBrand](uuidValue.String()), nil
-}
-
-// ParseComplaintID validates and creates a ComplaintID from string.
-func ParseComplaintID(s string) (ComplaintID, error) {
-	err := validateComplaintID(s)
-	if err != nil {
-		return brandid.NewID[ComplaintBrand](""), fmt.Errorf("invalid ComplaintID: %w", err)
-	}
-
-	return brandid.NewID[ComplaintBrand](s), nil
-}
-
-// MustParseComplaintID parses a ComplaintID from string, panicking on error.
-func MustParseComplaintID(s string) ComplaintID {
-	id := mustParseBrandedID[ComplaintBrand](s, complaintIDValidation)
-	if id.IsZero() {
-		panic("invalid ComplaintID: cannot be empty")
-	}
-
-	return id
-}
-
-// validateComplaintID validates ComplaintID format.
-func validateComplaintID(s string) error {
-	if s == "" {
-		return errors.New("cannot be empty")
-	}
-
-	if !complaintIDPattern.MatchString(s) {
-		return errors.New("must be valid UUID v4 format")
-	}
-
-	return nil
-}
-
-// IsValidComplaintID returns true if the string is a valid ComplaintID.
-func IsValidComplaintID(s string) bool {
-	return validateComplaintID(s) == nil
-}
-
-// ResolutionState represents the resolution state of a complaint.
-type ResolutionState string
-
+// Field length limits, shared by the storage model and the tool schemas.
 const (
-	ResolutionStateOpen     ResolutionState = "open"
-	ResolutionStateResolved ResolutionState = "resolved"
+	MaxDetailLength     = 2000
+	MaxProblemLength    = 2000
+	MaxResolutionLength = 1000
+	MaxSourceLength     = 200
+	MaxSuggestionLength = 2000
+	MaxTaskLength       = 500
 )
 
-// IsResolved returns true if the complaint is resolved.
-func (r ResolutionState) IsResolved() bool {
-	return r == ResolutionStateResolved
-}
+// firstOccurrence is the occurrence count of a freshly filed complaint.
+const firstOccurrence = 1
 
-// Severity represents the severity level of a complaint.
-type Severity string
+// maxShownValueLength bounds the value excerpt quoted in validation errors.
+const maxShownValueLength = 60
 
-const (
-	SeverityLow      Severity = "low"
-	SeverityMedium   Severity = "medium"
-	SeverityHigh     Severity = "high"
-	SeverityCritical Severity = "critical"
-)
+// resolvedByField is the field name of the triage decider in errors.
+const resolvedByField = "resolvedBy"
 
-// Complaint represents a structured complaint with branded ID.
+// Complaint is a structured report about missing, wrong or confusing
+// information that an agent hit while working on a task.
 type Complaint struct {
-	ID              ComplaintID     `json:"id"`
-	AgentID         AgentID         `json:"agent_id"`
-	SessionID       SessionID       `json:"session_id"`
-	ProjectID       ProjectID       `json:"project_id"`
-	TaskDescription string          `json:"task_description"`
-	ContextInfo     string          `json:"context_info"`
-	MissingInfo     string          `json:"missing_info"`
-	ConfusedBy      string          `json:"confused_by"`
-	FutureWishes    string          `json:"future_wishes"`
-	Severity        Severity        `json:"severity"`
-	Timestamp       time.Time       `json:"timestamp"`
-	ResolutionState ResolutionState `json:"resolution_state"`
-	ResolvedAt      *time.Time      `json:"resolved_at,omitempty"`
-	ResolvedBy      string          `json:"resolved_by,omitempty"`
+	ID          ComplaintID `json:"id"`
+	Project     Project     `json:"project"`
+	Agent       Agent       `json:"agent"`
+	Task        string      `json:"task"`
+	Problem     string      `json:"problem"`
+	Detail      string      `json:"detail,omitzero"`
+	Suggestion  string      `json:"suggestion,omitzero"`
+	Source      string      `json:"source,omitzero"`
+	Severity    Severity    `json:"severity"`
+	Status      Status      `json:"status"`
+	Occurrences int         `json:"occurrences"`
+	CreatedAt   time.Time   `json:"createdAt"`
+	UpdatedAt   time.Time   `json:"updatedAt"`
+	ResolvedAt  *time.Time  `json:"resolvedAt,omitzero"`
+	ResolvedBy  string      `json:"resolvedBy,omitzero"`
+	Resolution  string      `json:"resolution,omitzero"`
 }
 
-// Validate checks if all fields are valid.
-func (c *Complaint) Validate() error {
-	// Validate branded ID
-	if c.ID.IsZero() {
-		return errors.New("complaint ID cannot be empty")
+// Draft carries the caller supplied fields of a new complaint.
+type Draft struct {
+	Agent      Agent
+	Detail     string
+	Problem    string
+	Project    Project
+	Severity   Severity
+	Source     string
+	Suggestion string
+	Task       string
+}
+
+// NewComplaint validates a draft and returns a complaint in the open state,
+// stamped with now. An unset severity falls back to DefaultSeverity.
+func NewComplaint(draft Draft, now time.Time) (Complaint, error) {
+	draft = normalizeDraft(draft)
+	complaint := Complaint{
+		Agent:       draft.Agent,
+		Project:     draft.Project,
+		Task:        draft.Task,
+		Problem:     draft.Problem,
+		Detail:      draft.Detail,
+		Suggestion:  draft.Suggestion,
+		Source:      draft.Source,
+		Severity:    draft.Severity,
+		Status:      StatusOpen,
+		Occurrences: firstOccurrence,
+		CreatedAt:   now,
+		UpdatedAt:   now,
 	}
 
-	err := validateComplaintID(c.ID.Get())
+	id, err := NewComplaintID()
 	if err != nil {
-		return fmt.Errorf("invalid ComplaintID: %w", err)
+		return Complaint{}, errors.Wrap(err, "create complaint")
 	}
 
-	// Validate severity
-	switch c.Severity {
-	case SeverityLow, SeverityMedium, SeverityHigh, SeverityCritical:
-		// Valid severity
-	default:
-		return fmt.Errorf("invalid severity: %s", c.Severity)
+	complaint.ID = id
+	if err := complaint.Validate(); err != nil {
+		return Complaint{}, errors.Wrap(err, "create complaint")
 	}
 
-	// Validate optional branded types (only validate format if not empty)
-	if err := ValidateOptionalID(c.AgentID, "AgentID", ValidateAgentID); err != nil {
-		return err
-	}
-
-	if err := ValidateOptionalID(c.SessionID, "SessionID", ValidateSessionID); err != nil {
-		return err
-	}
-
-	if err := ValidateOptionalID(c.ProjectID, "ProjectID", ValidateProjectID); err != nil {
-		return err
-	}
-
-	if c.TaskDescription == "" {
-		return errors.New("task description is required")
-	}
-
-	return nil
+	return complaint, nil
 }
 
-// IsValid returns true if the complaint is valid.
-func (c *Complaint) IsValid() bool {
-	return c.Validate() == nil
+// IsOpen reports whether the complaint still awaits a triage decision.
+func (c *Complaint) IsOpen() bool {
+	return c.Status.IsOpen()
 }
 
-// Resolve marks a complaint as resolved.
-func (c *Complaint) Resolve(resolvedBy string) error {
-	if resolvedBy == "" {
-		return fmt.Errorf(
-			"resolvedBy=%q: %w",
-			resolvedBy,
-			errors.New("resolver name cannot be empty"),
-		)
+// MatchesProblem reports whether the normalized problem text equals the
+// normalized problem of the complaint. It is the key used to fold repeated
+// reports into one complaint.
+func (c *Complaint) MatchesProblem(problem string) bool {
+	return NormalizeText(problem) == NormalizeText(c.Problem)
+}
+
+// Validate reports the first violated invariant of the complaint, if any.
+func (c *Complaint) Validate() error {
+	if _, err := ParseComplaintID(c.ID.String()); err != nil {
+		return err
 	}
 
-	// Idempotent: if already resolved, just update resolvedBy if different
-	if c.ResolutionState.IsResolved() {
-		if c.ResolvedBy != resolvedBy {
-			c.ResolvedBy = resolvedBy
-
-			return nil
+	for _, rule := range c.fieldRules() {
+		if err := rule.check(); err != nil {
+			return err
 		}
-
-		return nil // Already resolved with same resolver
 	}
 
-	now := time.Now()
-	c.ResolvedAt = &now
-	c.ResolvedBy = resolvedBy
-	c.ResolutionState = ResolutionStateResolved
+	return c.validateEnums()
+}
+
+// RegisterOccurrence records that the same problem was reported again.
+func (c *Complaint) RegisterOccurrence(at time.Time) {
+	c.Occurrences++
+	c.UpdatedAt = at
+}
+
+// Resolve applies a triage decision to an open complaint. The status must be
+// StatusResolved or StatusRejected, and by records who decided.
+func (c *Complaint) Resolve(status Status, note, by string, at time.Time) error {
+	if !c.IsOpen() {
+		return &NotOpenError{ID: c.ID, Status: c.Status}
+	}
+
+	if !status.IsClosing() {
+		return &ValidationError{
+			Field: statusField,
+			Value: status.String(),
+			Rule:  closingStatusRule(),
+		}
+	}
+
+	if err := validateResolution(note, by); err != nil {
+		return err
+	}
+
+	c.Status = status
+	c.Resolution = strings.TrimSpace(note)
+	c.ResolvedBy = strings.TrimSpace(by)
+	c.ResolvedAt = &at
+	c.UpdatedAt = at
 
 	return nil
 }
 
-// IsResolved returns true if the complaint is resolved.
-func (c *Complaint) IsResolved() bool {
-	return c.ResolutionState.IsResolved()
+// fieldRule checks one text field of a complaint.
+type fieldRule struct {
+	max      int
+	field    string
+	value    string
+	required bool
+}
+
+// check reports a ValidationError when the field violates the rule.
+func (r fieldRule) check() error {
+	trimmed := strings.TrimSpace(r.value)
+	if r.required && trimmed == "" {
+		return &ValidationError{Field: r.field, Value: trimmed, Rule: "must not be empty"}
+	}
+
+	if r.max > 0 && utf8.RuneCountInString(trimmed) > r.max {
+		return &ValidationError{
+			Field: r.field,
+			Value: shorten(trimmed),
+			Rule:  "must not exceed " + strconv.Itoa(r.max) + " characters",
+		}
+	}
+
+	return nil
+}
+
+// fieldRules lists the text rules of the complaint fields.
+func (c *Complaint) fieldRules() []fieldRule {
+	return []fieldRule{
+		{field: "project", value: c.Project.String(), max: MaxLabelLength, required: true},
+		{field: "agent", value: c.Agent.String(), max: MaxLabelLength, required: true},
+		{field: "task", value: c.Task, max: MaxTaskLength, required: true},
+		{field: "problem", value: c.Problem, max: MaxProblemLength, required: true},
+		{field: "detail", value: c.Detail, max: MaxDetailLength},
+		{field: "suggestion", value: c.Suggestion, max: MaxSuggestionLength},
+		{field: "source", value: c.Source, max: MaxSourceLength},
+		{field: "resolution", value: c.Resolution, max: MaxResolutionLength},
+	}
+}
+
+// normalizeDraft trims the text fields of a draft and applies defaults.
+func normalizeDraft(draft Draft) Draft {
+	if draft.Severity.IsZero() {
+		draft.Severity = DefaultSeverity
+	}
+
+	draft.Task = strings.TrimSpace(draft.Task)
+	draft.Problem = strings.TrimSpace(draft.Problem)
+	draft.Detail = strings.TrimSpace(draft.Detail)
+	draft.Suggestion = strings.TrimSpace(draft.Suggestion)
+	draft.Source = strings.TrimSpace(draft.Source)
+
+	return draft
+}
+
+// shorten abbreviates a value so that error messages stay readable.
+func shorten(value string) string {
+	runes := []rune(value)
+	if len(runes) <= maxShownValueLength {
+		return value
+	}
+
+	return string(runes[:maxShownValueLength]) + "..."
+}
+
+// validateEnums checks the enum and counter invariants of a complaint.
+func (c *Complaint) validateEnums() error {
+	if !c.Severity.IsValid() {
+		return &ValidationError{
+			Field: severityField,
+			Value: c.Severity.String(),
+			Rule:  severityRule(),
+		}
+	}
+
+	if !c.Status.IsValid() {
+		return &ValidationError{Field: statusField, Value: c.Status.String(), Rule: statusRule()}
+	}
+
+	if c.Occurrences < firstOccurrence {
+		return &ValidationError{
+			Field: "occurrences",
+			Value: strconv.Itoa(c.Occurrences),
+			Rule:  "must be at least " + strconv.Itoa(firstOccurrence),
+		}
+	}
+
+	return nil
+}
+
+// validateResolution checks the note and the decider of a triage decision.
+func validateResolution(note, by string) error {
+	noteRule := fieldRule{field: "note", value: note, max: MaxResolutionLength}
+	if err := noteRule.check(); err != nil {
+		return err
+	}
+
+	_, err := parseLabel[AgentBrand](resolvedByField, by)
+
+	return err
+}
+
+// NormalizeText folds text for duplicate detection: it is case folded and
+// its whitespace is collapsed.
+func NormalizeText(text string) string {
+	return strings.ToLower(strings.Join(strings.Fields(text), " "))
 }

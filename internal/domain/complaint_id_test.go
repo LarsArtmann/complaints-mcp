@@ -1,107 +1,101 @@
-package domain
+package domain_test
 
 import (
+	"errors"
 	"testing"
+	"time"
 
-	"github.com/larsartmann/go-branded-id"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
+	"github.com/google/uuid"
+	"github.com/larsartmann/complaints-mcp/internal/domain"
+	brandid "github.com/larsartmann/go-branded-id"
 )
 
-func TestComplaintID_JSONSerialization_FlatStructure(t *testing.T) {
-	t.Run("marshal produces flat JSON", func(t *testing.T) {
-		AssertFlatJSONMarshaling(
-			t,
-			go-branded-id.NewID[ComplaintBrand]("550e8400-e29b-41d4-a716-446655440000"),
-			"550e8400-e29b-41d4-a716-446655440000",
-		)
-	})
+func TestNewComplaintID(t *testing.T) {
+	t.Parallel()
 
-	t.Run("unmarshal from flat JSON", func(t *testing.T) {
-		AssertUnmarshalFromFlatJSON(
-			t,
-			go-branded-id.NewID[ComplaintBrand]("550e8400-e29b-41d4-a716-446655440000"),
-			`"550e8400-e29b-41d4-a716-446655440000"`,
-		)
-	})
+	first, err := domain.NewComplaintID()
+	if err != nil {
+		t.Fatalf("NewComplaintID() error = %v", err)
+	}
 
-	t.Run("reject nested JSON format", func(t *testing.T) {
-		AssertRejectNestedJSONFormat[ComplaintBrand](
-			t,
-			`{"id":{"Value":"550e8400-e29b-41d4-a716-446655440000"}}`,
-		)
-	})
+	if first.String() == "" {
+		t.Fatal("String() is empty, want a non-zero identifier")
+	}
+
+	time.Sleep(2 * time.Millisecond)
+
+	second, err := domain.NewComplaintID()
+	if err != nil {
+		t.Fatalf("NewComplaintID() error = %v", err)
+	}
+
+	if second.String() <= first.String() {
+		t.Fatalf("second id %q is not lexically greater than first id %q", second.String(), first.String())
+	}
+
+	parsed, err := uuid.Parse(first.String())
+	if err != nil {
+		t.Fatalf("uuid.Parse(%q) error = %v", first.String(), err)
+	}
+
+	if parsed.Version() != 7 {
+		t.Fatalf("uuid version = %d, want 7", parsed.Version())
+	}
 }
 
-func TestComplaintID_NewAndParse(t *testing.T) {
-	t.Run("new generates valid ID", func(t *testing.T) {
-		complaintID, err := NewComplaintID()
-		require.NoError(t, err)
+func TestParseComplaintID(t *testing.T) {
+	t.Parallel()
 
-		assert.False(t, complaintID.IsZero())
-		assert.NotEmpty(t, complaintID.String())
+	t.Run("round trips a canonical identifier", func(t *testing.T) {
+		t.Parallel()
 
-		// Verify UUID v4 format
-		assert.Regexp(
-			t,
-			`^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`,
-			complaintID.String(),
-		)
-	})
-
-	t.Run("parse validates input", func(t *testing.T) {
-		tests := []struct {
-			name        string
-			input       string
-			expectedID  ComplaintID
-			wantErr     bool
-		}{
-			{
-				name:        "valid UUID",
-				input:       "550e8400-e29b-41d4-a716-446655440000",
-				expectedID:  go-branded-id.NewID[ComplaintBrand]("550e8400-e29b-41d4-a716-446655440000"),
-				wantErr:     false,
-			},
-			{
-				name:        "valid lowercase",
-				input:       "9cb3bb9e-b6dc-4e02-9767-e396a42b63a6",
-				expectedID:  go-branded-id.NewID[ComplaintBrand]("9cb3bb9e-b6dc-4e02-9767-e396a42b63a6"),
-				wantErr:     false,
-			},
-			{
-				name:        "empty string",
-				input:       "",
-				expectedID:  go-branded-id.NewID[ComplaintBrand](""),
-				wantErr:     true,
-			},
-			{
-				name:        "invalid format",
-				input:       "not-a-uuid",
-				expectedID:  go-branded-id.NewID[ComplaintBrand](""),
-				wantErr:     true,
-			},
-			{
-				name:        "wrong version",
-				input:       "550e8400-e29b-11d4-a716-446655440000",
-				expectedID:  go-branded-id.NewID[ComplaintBrand](""),
-				wantErr:     true,
-			},
+		id, err := domain.NewComplaintID()
+		if err != nil {
+			t.Fatalf("NewComplaintID() error = %v", err)
 		}
 
-		for _, tt := range tests {
-			t.Run(tt.name, func(t *testing.T) {
-				complaintID, err := ParseComplaintID(tt.input)
+		parsed, err := domain.ParseComplaintID(id.String())
+		if err != nil {
+			t.Fatalf("ParseComplaintID(%q) error = %v", id.String(), err)
+		}
 
-				if tt.wantErr {
-					assert.Error(t, err)
-					assert.True(t, complaintID.IsZero())
-				} else {
-					assert.NoError(t, err)
-					assert.Equal(t, tt.expectedID, complaintID)
-					assert.False(t, complaintID.IsZero())
-					assert.Equal(t, tt.input, complaintID.String())
-				}
-			})
+		if parsed != id {
+			t.Fatalf("ParseComplaintID() = %q, want %q", parsed.String(), id.String())
 		}
 	})
+
+	tests := []struct {
+		name string
+		raw  string
+	}{
+		{name: "non uuid input is rejected", raw: "not-a-uuid"},
+		{name: "upper cased uuid is rejected", raw: "0190F0AA-7C2-7CC0-8F3A-2B1D5E6C9A10"},
+		{name: "nil uuid is rejected", raw: "00000000-0000-0000-0000-000000000000"},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			_, err := domain.ParseComplaintID(tc.raw)
+
+			valErr, ok := errors.AsType[*domain.ValidationError](err)
+			if !ok {
+				t.Fatalf("ParseComplaintID(%q) error = %T, want *domain.ValidationError", tc.raw, err)
+			}
+
+			if valErr.Field != "complaint id" {
+				t.Fatalf("Field = %q, want %q", valErr.Field, "complaint id")
+			}
+		})
+	}
+}
+
+func TestForeignComplaintID(t *testing.T) {
+	t.Parallel()
+
+	foreign := brandid.NewID[domain.ComplaintBrand]("x")
+	if foreign.String() == "" {
+		t.Fatal("brandid.NewID produced an empty identifier")
+	}
 }

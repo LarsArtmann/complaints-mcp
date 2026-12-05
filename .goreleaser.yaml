@@ -12,7 +12,7 @@ before:
 
 builds:
   - id: complaints-mcp
-    main: ./cmd/server
+    main: ./cmd/complaints-mcp
     binary: complaints-mcp
     env:
       - CGO_ENABLED=0
@@ -47,9 +47,6 @@ archives:
       {{- if eq .Arch "amd64" }}x86_64
         {{- else if eq .Arch "386" }}i386
         {{- else }}{{ .Arch }}{{ end }}
-    format_overrides:
-      - goos: windows
-        format: zip
     files:
       - LICENSE*
       - README*
@@ -88,64 +85,6 @@ signs:
 sboms:
   - artifacts: archive
 
-brews:
-  - name: complaints-mcp
-    skip_upload: true
-    description: "MCP server for AI Coding Agents to file complaint reports"
-    homepage: "https://github.com/LarsArtmann/complaints-mcp"
-    license: MIT
-    repository:
-      owner: LarsArtmann
-      name: homebrew-tap
-    directory: Formula
-    commit_author:
-      name: goreleaserbot
-      email: goreleaser@larsartmann.com
-    install: |
-      bin.install "complaints-mcp"
-    test: |
-      system "#{bin}/complaints-mcp --version"
-
-dockers:
-  - image_templates:
-      - "ghcr.io/larsartmann/complaints-mcp:{{ .Tag }}-amd64"
-    dockerfile: Dockerfile
-    goarch: amd64
-    build_flag_templates:
-      - "--pull"
-      - "--label=org.opencontainers.image.created={{.Date}}"
-      - "--label=org.opencontainers.image.title={{.ProjectName}}"
-      - "--label=org.opencontainers.image.revision={{.FullCommit}}"
-      - "--label=org.opencontainers.image.version={{.Version}}"
-      - "--label=org.opencontainers.image.source={{.GitURL}}"
-      - "--platform=linux/amd64"
-  - image_templates:
-      - "ghcr.io/larsartmann/complaints-mcp:{{ .Tag }}-arm64"
-    dockerfile: Dockerfile
-    goarch: arm64
-    build_flag_templates:
-      - "--pull"
-      - "--label=org.opencontainers.image.created={{.Date}}"
-      - "--label=org.opencontainers.image.title={{.ProjectName}}"
-      - "--label=org.opencontainers.image.revision={{.FullCommit}}"
-      - "--label=org.opencontainers.image.version={{.Version}}"
-      - "--label=org.opencontainers.image.source={{.GitURL}}"
-      - "--platform=linux/arm64"
-
-docker_manifests:
-  - name_template: "ghcr.io/larsartmann/complaints-mcp:{{ .Tag }}"
-    image_templates:
-      - "ghcr.io/larsartmann/complaints-mcp:{{ .Tag }}-amd64"
-      - "ghcr.io/larsartmann/complaints-mcp:{{ .Tag }}-arm64"
-  - name_template: "ghcr.io/larsartmann/complaints-mcp:v{{ .Major }}"
-    image_templates:
-      - "ghcr.io/larsartmann/complaints-mcp:{{ .Tag }}-amd64"
-      - "ghcr.io/larsartmann/complaints-mcp:{{ .Tag }}-arm64"
-  - name_template: "ghcr.io/larsartmann/complaints-mcp:latest"
-    image_templates:
-      - "ghcr.io/larsartmann/complaints-mcp:{{ .Tag }}-amd64"
-      - "ghcr.io/larsartmann/complaints-mcp:{{ .Tag }}-arm64"
-
 nfpms:
   - id: default
     package_name: complaints-mcp
@@ -180,20 +119,6 @@ nix:
     install: |
       mkdir -p $out/bin
       cp -vr ./{binary} $out/bin/complaints-mcp
-
-scoops:
-  - name: complaints-mcp
-    skip_upload: true
-    repository:
-      owner: LarsArtmann
-      name: homebrew-tap
-    directory: Scoop
-    commit_author:
-      name: goreleaserbot
-      email: goreleaser@larsartmann.com
-    homepage: "https://github.com/LarsArtmann/complaints-mcp"
-    description: "MCP server for AI Coding Agents to file complaint reports"
-    license: MIT
 
 release:
   github:

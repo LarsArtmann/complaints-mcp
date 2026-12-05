@@ -1,164 +1,215 @@
-// Package projectdetect provides git-based project auto-detection functionality.
+// Package projectdetect derives the project label of a directory.
 package projectdetect
 
 import (
 	"context"
-	"errors"
-	"fmt"
 	"net/url"
+	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
+	"time"
 
-	v5 "github.com/go-git/go-git/v5"
-	"github.com/go-git/go-git/v5/plumbing"
+	"github.com/cockroachdb/errors"
+
+	"github.com/larsartmann/complaints-mcp/internal/domain"
 )
 
-// ProjectInfo contains detected project information from git repository.
-type ProjectInfo struct {
-	Name      string
-	RemoteURL string
-	Branch    string
-	RootPath  string
+// ErrNotADirectory reports a path that is not an existing directory.
+var ErrNotADirectory = errors.New("not a directory")
+
+const (
+	ownerRepoSegmentCount = 2
+	gitTimeout            = 5 * time.Second
+	originRemote          = "remote.origin.url"
+	remoteURLPattern      = `^remote\..*\.url$`
+)
+
+// Detect returns the project label of dir.
+// The label is "owner/repo" when the enclosing git repository has a remote URL
+// with a host and at least two path segments, the base name of the repository
+// root when it has no usable remote, and the base name of dir itself when dir
+// lies outside any git repository.
+func Detect(dir string) (string, error) {
+	if dir == "" {
+		dir = "."
+	}
+
+	if err := checkDirectory(dir); err != nil {
+		return "", err
+	}
+
+	absDir, err := filepath.Abs(dir)
+	if err != nil {
+		return "", errors.Wrapf(err, "dir %q: resolving absolute path", dir)
+	}
+
+	label := filepath.Base(absDir)
+	if root := findGitRoot(absDir); root != "" {
+		label = repositoryLabel(root)
+	}
+
+	return validateLabel(dir, label)
 }
 
-// Detector provides project detection functionality.
+func checkDirectory(dir string) error {
+	info, err := os.Stat(dir)
+	if err != nil {
+		return errors.Wrapf(err, "dir %q: stat", dir)
+	}
 
-// GitDetector detects project information from git repositories.
-type GitDetector struct{}
+	if !info.IsDir() {
+		return errors.Wrapf(ErrNotADirectory, "dir %q", dir)
+	}
 
-// NewGitDetector creates a new GitDetector.
-func NewGitDetector() *GitDetector {
-	return &GitDetector{}
+	return nil
 }
 
-// Detect finds project information from a git repository at or above workingDir.
-func (d *GitDetector) Detect(ctx context.Context, workingDir string) (*ProjectInfo, error) {
-	if workingDir == "" {
-		return nil, fmt.Errorf(
-			"workingDir=%q: %w",
-			workingDir,
-			errors.New("working directory cannot be empty"),
-		)
-	}
-
-	// Open the repository - go-git handles walking up to find .git
-	repo, err := v5.PlainOpenWithOptions(workingDir, &v5.PlainOpenOptions{
-		DetectDotGit: true,
-	})
-	if err != nil {
-		return nil, fmt.Errorf("failed to open git repository: %w", err)
-	}
-
-	// Get repository worktree root
-	worktree, err := repo.Worktree()
-	if err != nil {
-		return nil, fmt.Errorf("failed to get worktree: %w", err)
-	}
-
-	rootPath := worktree.Filesystem.Root()
-
-	// Get current branch
-	head, err := repo.Head()
-	if err != nil {
-		return nil, fmt.Errorf("failed to get HEAD: %w", err)
-	}
-
-	branch := ""
-	if head.Name().IsBranch() {
-		branch = head.Name().Short()
-	} else {
-		// Detached HEAD, use short SHA
-		branch = head.Hash().String()[:7]
-	}
-
-	// Get remote URL
-	remoteURL, err := d.getRemoteURL(repo)
-	if err != nil {
-		return nil, fmt.Errorf("failed to get remote URL: %w", err)
-	}
-
-	// Extract project name from remote URL
-	name := extractProjectName(remoteURL)
-
-	return &ProjectInfo{
-		Name:      name,
-		RemoteURL: remoteURL,
-		Branch:    branch,
-		RootPath:  rootPath,
-	}, nil
-}
-
-// getRemoteURL retrieves the origin remote URL or falls back to any available remote.
-func (d *GitDetector) getRemoteURL(repo *v5.Repository) (string, error) {
-	// Try origin first
-	remote, err := repo.Remote("origin")
-	if err == nil && len(remote.Config().URLs) > 0 {
-		return remote.Config().URLs[0], nil
-	}
-
-	// Fall back to any remote
-	remotes, err := repo.Remotes()
-	if err != nil {
-		return "", fmt.Errorf("failed to list remotes: %w", err)
-	}
-
-	for _, r := range remotes {
-		if len(r.Config().URLs) > 0 {
-			return r.Config().URLs[0], nil
+func findGitRoot(dir string) string {
+	current := dir
+	for {
+		if _, err := os.Stat(filepath.Join(current, ".git")); err == nil {
+			return current
 		}
-	}
 
-	return "", errors.New("no remote URLs found")
+		parent := filepath.Dir(current)
+		if parent == current {
+			return ""
+		}
+
+		current = parent
+	}
 }
 
-// extractProjectName extracts a readable project name from a remote URL.
-func extractProjectName(remoteURL string) string {
-	if remoteURL == "" {
+func repositoryLabel(root string) string {
+	if label := ownerRepo(remoteURL(root)); label != "" {
+		return label
+	}
+
+	return filepath.Base(root)
+}
+
+// remoteURL returns the URL of the origin remote of the git repository at
+// root, or the URL of the first remote that has one when there is no origin.
+func remoteURL(root string) string {
+	ctx, cancel := context.WithTimeout(context.Background(), gitTimeout)
+	defer cancel()
+
+	output, err := gitConfigURLs(ctx, root)
+	if err != nil {
 		return ""
 	}
 
-	// Handle SSH URLs like git@github.com:user/repo.git
-	if strings.HasPrefix(remoteURL, "git@") {
-		parts := strings.Split(remoteURL, ":")
-		if len(parts) == 2 {
-			path := parts[1]
-			path = strings.TrimSuffix(path, ".git")
+	return pickRemoteURL(string(output))
+}
 
-			return filepath.Base(path)
+func gitConfigURLs(ctx context.Context, root string) ([]byte, error) {
+	//nolint:gosec // git runs with fixed arguments; root is a resolved directory path
+	output, err := exec.CommandContext(ctx, "git", "-C", root, "config", "--get-regexp", remoteURLPattern).Output()
+
+	return output, errors.Wrapf(err, "git config in %q", root)
+}
+
+func pickRemoteURL(configOutput string) string {
+	first := ""
+
+	for line := range strings.SplitSeq(configOutput, "\n") {
+		name, url, found := strings.Cut(line, " ")
+		if !found || url == "" {
+			continue
+		}
+
+		if name == originRemote {
+			return url
+		}
+
+		if first == "" {
+			first = url
 		}
 	}
 
-	// Handle HTTPS URLs like https://github.com/user/repo.git
-	if u, err := url.Parse(remoteURL); err == nil {
-		path := strings.TrimSuffix(u.Path, ".git")
+	return first
+}
 
-		return filepath.Base(path)
+func ownerRepo(remoteURL string) string {
+	if host, path, ok := scpLikeParts(remoteURL); ok {
+		return ownerRepoFrom(host, path)
 	}
 
-	// Fallback: just return the last path component
-	path := strings.TrimSuffix(remoteURL, ".git")
+	parsed, err := url.Parse(remoteURL)
+	if err != nil {
+		return ""
+	}
 
-	return filepath.Base(path)
+	return ownerRepoFrom(parsed.Host, parsed.Path)
 }
 
-// DetectProject is a convenience function for direct project detection.
-func DetectProject(ctx context.Context, workingDir string) (*ProjectInfo, error) {
-	detector := NewGitDetector()
+func scpLikeParts(remoteURL string) (string, string, bool) {
+	if strings.Contains(remoteURL, "://") {
+		return "", "", false
+	}
 
-	return detector.Detect(ctx, workingDir)
+	colon := strings.Index(remoteURL, ":")
+	if colon <= 0 {
+		return "", "", false
+	}
+
+	host := remoteURL[:colon]
+	path := remoteURL[colon+1:]
+
+	if at := strings.LastIndex(host, "@"); at >= 0 {
+		host = host[at+1:]
+	}
+
+	if host == "" || !strings.Contains(path, "/") {
+		return "", "", false
+	}
+
+	return host, path, true
 }
 
-// IsGitRepository checks if the given path is inside a git repository.
-func IsGitRepository(path string) bool {
-	_, err := v5.PlainOpenWithOptions(path, &v5.PlainOpenOptions{
-		DetectDotGit: true,
-	})
+func ownerRepoFrom(host string, path string) string {
+	if host == "" {
+		return ""
+	}
 
-	return err == nil
+	path = strings.TrimRight(path, "/")
+	path = strings.TrimSuffix(path, ".git")
+	path = strings.Trim(path, "/")
+
+	segments := strings.Split(path, "/")
+	if len(segments) < ownerRepoSegmentCount {
+		return ""
+	}
+
+	owner := segments[len(segments)-ownerRepoSegmentCount]
+	repo := segments[len(segments)-1]
+
+	if owner == "" || repo == "" {
+		return ""
+	}
+
+	return owner + "/" + repo
 }
 
-// Plumbing types for type safety.
-type (
-	// ReferenceName is an alias for plumbing.ReferenceName for type safety.
-	ReferenceName = plumbing.ReferenceName
-)
+func validateLabel(dir string, label string) (string, error) {
+	if !validLabel(label) {
+		return "", errors.Newf("dir %q: could not derive project label %q", dir, label)
+	}
+
+	return label, nil
+}
+
+func validLabel(label string) bool {
+	trimmed := strings.TrimSpace(label)
+
+	if trimmed == "" || trimmed == "." || trimmed == string(filepath.Separator) {
+		return false
+	}
+
+	if filepath.VolumeName(trimmed) == trimmed {
+		return false
+	}
+
+	return len(trimmed) <= domain.MaxLabelLength
+}

@@ -1,41 +1,89 @@
 package domain
 
-import (
-	"fmt"
-)
+import "strings"
 
-// ValidationError represents domain-level validation errors.
-type ValidationError struct {
-	Field   string
-	Message string
+// SeverityLow marks a minor inconvenience with an obvious workaround.
+const SeverityLow = Severity("low")
+
+// SeverityMedium marks a notable detour or repeated guesswork.
+const SeverityMedium = Severity("medium")
+
+// SeverityHigh marks a blocked task without a workable path forward.
+const SeverityHigh = Severity("high")
+
+// SeverityCritical marks a complete stall caused by the missing information.
+const SeverityCritical = Severity("critical")
+
+// DefaultSeverity grades complaints whose author did not pick a level.
+const DefaultSeverity = SeverityMedium
+
+// severityField is the field name of Severity values in errors.
+const severityField = "severity"
+
+// severityCount is the number of defined severity levels.
+const severityCount = 4
+
+// Severity grades how strongly a complaint blocked the reporting agent.
+type Severity string
+
+// severityLevels lists every level from least to most blocking. It is the
+// single source for validation, error messages and tool schemas.
+func severityLevels() [severityCount]Severity {
+	return [severityCount]Severity{SeverityLow, SeverityMedium, SeverityHigh, SeverityCritical}
 }
 
-func (e ValidationError) Error() string {
-	return fmt.Sprintf("validation failed for %s: %s", e.Field, e.Message)
+// Severities lists every level from least to most blocking.
+func Severities() []Severity {
+	levels := severityLevels()
+
+	return levels[:]
 }
 
-// ParseSeverity safely converts string to domain Severity with validation.
-func ParseSeverity(s string) (Severity, error) {
-	switch s {
-	case "low":
-		return SeverityLow, nil
-	case "medium":
-		return SeverityMedium, nil
-	case "high":
-		return SeverityHigh, nil
-	case "critical":
-		return SeverityCritical, nil
-	default:
-		return "", ValidationError{Field: "severity", Message: "invalid severity: " + s}
+// ParseSeverity normalizes and validates a severity label. Blank input yields
+// DefaultSeverity.
+func ParseSeverity(raw string) (Severity, error) {
+	severity := Severity(strings.ToLower(strings.TrimSpace(raw)))
+	if severity.IsZero() {
+		return DefaultSeverity, nil
 	}
-}
 
-// MustParseSeverity converts string to Severity, panics on invalid input (for tests).
-func MustParseSeverity(s string) Severity {
-	severity, err := ParseSeverity(s)
-	if err != nil {
-		panic(err.Error())
+	if !severity.IsValid() {
+		return "", &ValidationError{Field: severityField, Value: raw, Rule: severityRule()}
 	}
 
-	return severity
+	return severity, nil
+}
+
+// IsZero reports whether the severity was left unset.
+func (s Severity) IsZero() bool {
+	return s == ""
+}
+
+// IsValid reports whether the severity is one of the defined levels.
+func (s Severity) IsValid() bool {
+	levels := severityLevels()
+	for _, candidate := range levels {
+		if s == candidate {
+			return true
+		}
+	}
+
+	return false
+}
+
+// String returns the wire label of the severity.
+func (s Severity) String() string {
+	return string(s)
+}
+
+// severityRule describes the accepted severity labels.
+func severityRule() string {
+	levels := severityLevels()
+
+	labels := make([]string, 0, len(levels))
+	for _, candidate := range levels {
+		labels = append(labels, candidate.String())
+	}
+
+	return "must be one of: " + strings.Join(labels, ", ")
 }

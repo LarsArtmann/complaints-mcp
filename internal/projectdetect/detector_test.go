@@ -1,205 +1,229 @@
-package projectdetect
+package projectdetect_test
 
 import (
+	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 
-	"github.com/go-git/go-git/v5/config"
-	"github.com/go-git/go-git/v5/plumbing"
-	"github.com/go-git/go-git/v5/plumbing/object"
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
+	"github.com/larsartmann/complaints-mcp/internal/projectdetect"
 )
 
-func TestGitDetector_Detect_NotGitRepo(t *testing.T) {
-	detector := NewGitDetector()
-
-	// Create a temporary directory outside any git repo
-	// Use /var/tmp because /tmp has a .git folder which causes DetectDotGit to find it
-	tmpDir, err := os.MkdirTemp("/var/tmp", "not-git-repo-*")
-	require.NoError(t, err)
-
-	defer os.RemoveAll(tmpDir)
-
-	_, err = detector.Detect(t.Context(), tmpDir)
-	assert.Error(t, err)
-	assert.Contains(t, err.Error(), "failed to open git repository")
+type remoteSpec struct {
+	name string
+	url  string
 }
 
-func TestGitDetector_Detect_Success(t *testing.T) {
-	detector := NewGitDetector()
+func newRepo(t *testing.T, remotes ...remoteSpec) string {
+	t.Helper()
 
-	// Create a temporary git repository
-	tmpDir := t.TempDir()
-	repo, err := v5.PlainInit(tmpDir, false)
-	require.NoError(t, err)
+	dir := t.TempDir()
 
-	// Create a remote
-	_, err = repo.CreateRemote(&config.RemoteConfig{
-		Name: "origin",
-		URLs: []string{"https://github.com/testuser/testrepo.git"},
-	})
-	require.NoError(t, err)
+	if output, err := exec.CommandContext(t.Context(), "git", "init", "-q", dir).CombinedOutput(); err != nil {
+		t.Fatalf("git init %q: %v: %s", dir, err, output)
+	}
 
-	// Create initial commit
-	w, err := repo.Worktree()
-	require.NoError(t, err)
+	for _, remote := range remotes {
+		args := []string{"-C", dir, "remote", "add", remote.name, remote.url}
+		if output, err := exec.CommandContext(t.Context(), "git", args...).CombinedOutput(); err != nil {
+			t.Fatalf("git %s: %v: %s", strings.Join(args, " "), err, output)
+		}
+	}
 
-	// Create a file and commit it
-	testFile := filepath.Join(tmpDir, "test.txt")
-	err = os.WriteFile(testFile, []byte("test content"), 0o644)
-	require.NoError(t, err)
-
-	_, err = w.Add("test.txt")
-	require.NoError(t, err)
-
-	_, err = commitAsTestUser(w, "Initial commit")
-	require.NoError(t, err)
-
-	// Test detection from repo root
-	info, err := detector.Detect(t.Context(), tmpDir)
-	require.NoError(t, err)
-
-	assert.Equal(t, "testrepo", info.Name)
-	assert.Equal(t, "https://github.com/testuser/testrepo.git", info.RemoteURL)
-	assert.NotEmpty(t, info.Branch)
-	assert.Equal(t, tmpDir, info.RootPath)
+	return dir
 }
 
-func TestGitDetector_Detect_FromSubdirectory(t *testing.T) {
-	detector := NewGitDetector()
+func TestDetectRemoteURLs(t *testing.T) {
+	t.Parallel()
 
-	// Create a temporary git repository
-	tmpDir := t.TempDir()
-	repo, err := v5.PlainInit(tmpDir, false)
-	require.NoError(t, err)
-
-	// Create a remote
-	_, err = repo.CreateRemote(&config.RemoteConfig{
-		Name: "origin",
-		URLs: []string{"git@github.com:testuser/myproject.git"},
-	})
-	require.NoError(t, err)
-
-	// Create initial commit
-	w, err := repo.Worktree()
-	require.NoError(t, err)
-
-	testFile := filepath.Join(tmpDir, "test.txt")
-	err = os.WriteFile(testFile, []byte("test content"), 0o644)
-	require.NoError(t, err)
-
-	_, err = w.Add("test.txt")
-	require.NoError(t, err)
-
-	_, err = commitAsTestUser(w, "Initial commit")
-	require.NoError(t, err)
-
-	// Create a subdirectory
-	subDir := filepath.Join(tmpDir, "pkg", "sub")
-	err = os.MkdirAll(subDir, 0o755)
-	require.NoError(t, err)
-
-	// Test detection from subdirectory
-	info, err := detector.Detect(t.Context(), subDir)
-	require.NoError(t, err)
-
-	assert.Equal(t, "myproject", info.Name)
-	assert.Equal(t, "git@github.com:testuser/myproject.git", info.RemoteURL)
-	assert.Equal(t, tmpDir, info.RootPath)
-}
-
-func TestExtractProjectName(t *testing.T) {
 	tests := []struct {
-		name       string
-		remoteURL  string
-		wantResult string
+		name string
+		url  string
+		want string
 	}{
 		{
-			name:       "HTTPS GitHub URL",
-			remoteURL:  "https://github.com/user/repo.git",
-			wantResult: "repo",
+			name: "scp like url",
+			url:  "git@github.com:LarsArtmann/complaints-mcp.git",
+			want: "LarsArtmann/complaints-mcp",
 		},
 		{
-			name:       "SSH GitHub URL",
-			remoteURL:  "git@github.com:user/repo.git",
-			wantResult: "repo",
+			name: "https url without git suffix",
+			url:  "https://github.com/LarsArtmann/complaints-mcp",
+			want: "LarsArtmann/complaints-mcp",
 		},
 		{
-			name:       "HTTPS without .git suffix",
-			remoteURL:  "https://github.com/user/repo",
-			wantResult: "repo",
+			name: "ssh url with user",
+			url:  "ssh://git@github.com/LarsArtmann/complaints-mcp",
+			want: "LarsArtmann/complaints-mcp",
 		},
 		{
-			name:       "GitLab URL",
-			remoteURL:  "https://gitlab.com/group/project.git",
-			wantResult: "project",
+			name: "https url with trailing slash",
+			url:  "https://github.com/LarsArtmann/complaints-mcp/",
+			want: "LarsArtmann/complaints-mcp",
 		},
 		{
-			name:       "Bitbucket SSH URL",
-			remoteURL:  "git@bitbucket.org:team/repo.git",
-			wantResult: "repo",
-		},
-		{
-			name:       "empty URL",
-			remoteURL:  "",
-			wantResult: "",
+			name: "gitlab group url",
+			url:  "https://gitlab.com/group/tool.git",
+			want: "group/tool",
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := extractProjectName(tt.remoteURL)
-			assert.Equal(t, tt.wantResult, result)
+			t.Parallel()
+
+			dir := newRepo(t, remoteSpec{name: "origin", url: tt.url})
+
+			label, err := projectdetect.Detect(dir)
+			if err != nil {
+				t.Fatalf("Detect(%q) error = %v", dir, err)
+			}
+
+			if label != tt.want {
+				t.Fatalf("Detect(%q) = %q, want %q", dir, label, tt.want)
+			}
 		})
 	}
 }
 
-func TestIsGitRepository(t *testing.T) {
-	t.Run("returns true for git repo", func(t *testing.T) {
-		tmpDir := t.TempDir()
-		_, err := v5.PlainInit(tmpDir, false)
-		require.NoError(t, err)
+func TestDetectPrefersOrigin(t *testing.T) {
+	t.Parallel()
 
-		assert.True(t, IsGitRepository(tmpDir))
-	})
+	dir := newRepo(
+		t,
+		remoteSpec{name: "upstream", url: "https://github.com/other/upstream.git"},
+		remoteSpec{name: "origin", url: "git@github.com:LarsArtmann/complaints-mcp.git"},
+	)
 
-	t.Run("returns false for non-git directory", func(t *testing.T) {
-		// Use /var/tmp because /tmp has a .git folder which causes DetectDotGit to find it
-		tmpDir, err := os.MkdirTemp("/var/tmp", "not-git-dir-*")
-		require.NoError(t, err)
+	label, err := projectdetect.Detect(dir)
+	if err != nil {
+		t.Fatalf("Detect(%q) error = %v", dir, err)
+	}
 
-		defer os.RemoveAll(tmpDir)
-
-		assert.False(t, IsGitRepository(tmpDir))
-	})
-
-	t.Run("returns true for subdirectory of git repo", func(t *testing.T) {
-		tmpDir := t.TempDir()
-		_, err := v5.PlainInit(tmpDir, false)
-		require.NoError(t, err)
-
-		subDir := filepath.Join(tmpDir, "sub")
-		err = os.MkdirAll(subDir, 0o755)
-		require.NoError(t, err)
-
-		assert.True(t, IsGitRepository(subDir))
-	})
+	want := "LarsArtmann/complaints-mcp"
+	if label != want {
+		t.Fatalf("Detect(%q) = %q, want %q", dir, label, want)
+	}
 }
 
-func TestGitDetector_EmptyWorkingDir(t *testing.T) {
-	detector := NewGitDetector()
-	_, err := detector.Detect(t.Context(), "")
-	assert.Error(t, err)
-	assert.Contains(t, err.Error(), "working directory cannot be empty")
-}
+func TestDetectFallsBackToRootBaseName(t *testing.T) {
+	t.Parallel()
 
-func commitAsTestUser(w *v5.Worktree, message string) (plumbing.Hash, error) {
-	return w.Commit(message, &v5.CommitOptions{
-		Author: &object.Signature{
-			Name:  "Test User",
-			Email: "test@example.com",
+	tests := []struct {
+		name    string
+		remotes []remoteSpec
+	}{
+		{
+			name: "no remote",
 		},
+		{
+			name:    "local path remote",
+			remotes: []remoteSpec{{name: "origin", url: "/home/lars/projects/tool"}},
+		},
+		{
+			name:    "remote url with fewer than two path segments",
+			remotes: []remoteSpec{{name: "origin", url: "https://github.com/tool"}},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			dir := newRepo(t, tt.remotes...)
+			want := filepath.Base(dir)
+
+			label, err := projectdetect.Detect(dir)
+			if err != nil {
+				t.Fatalf("Detect(%q) error = %v", dir, err)
+			}
+
+			if label != want {
+				t.Fatalf("Detect(%q) = %q, want %q", dir, label, want)
+			}
+		})
+	}
+}
+
+func TestDetectOutsideGitRepository(t *testing.T) {
+	t.Parallel()
+
+	dir := filepath.Join(t.TempDir(), "solo")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatalf("MkdirAll(%q) error = %v", dir, err)
+	}
+
+	label, err := projectdetect.Detect(dir)
+	if err != nil {
+		t.Fatalf("Detect(%q) error = %v", dir, err)
+	}
+
+	if label != "solo" {
+		t.Fatalf("Detect(%q) = %q, want %q", dir, label, "solo")
+	}
+}
+
+func TestDetectEmptyAndDotMeanCurrentDirectory(t *testing.T) {
+	dir := newRepo(t, remoteSpec{name: "origin", url: "git@github.com:LarsArtmann/complaints-mcp.git"})
+	t.Chdir(dir)
+
+	tests := []struct {
+		name string
+		dir  string
+		want string
+	}{
+		{name: "empty dir means current directory", dir: "", want: "LarsArtmann/complaints-mcp"},
+		{name: "dot means current directory", dir: ".", want: "LarsArtmann/complaints-mcp"},
+	}
+
+	for _, tt := range tests {
+		label, err := projectdetect.Detect(tt.dir)
+		if err != nil {
+			t.Fatalf("%s: Detect(%q) error = %v", tt.name, tt.dir, err)
+		}
+
+		if label != tt.want {
+			t.Fatalf("%s: Detect(%q) = %q, want %q", tt.name, tt.dir, label, tt.want)
+		}
+	}
+}
+
+func TestDetectErrors(t *testing.T) {
+	t.Parallel()
+
+	t.Run("nonexistent path is an error", func(t *testing.T) {
+		t.Parallel()
+
+		dir := filepath.Join(t.TempDir(), "missing")
+
+		if _, err := projectdetect.Detect(dir); err == nil {
+			t.Fatalf("Detect(%q) error = nil, want an error", dir)
+		}
+	})
+
+	t.Run("file path is not a directory", func(t *testing.T) {
+		t.Parallel()
+
+		dir := t.TempDir()
+
+		file := filepath.Join(dir, "notes.txt")
+		if err := os.WriteFile(file, []byte("notes"), 0o644); err != nil {
+			t.Fatalf("WriteFile(%q) error = %v", file, err)
+		}
+
+		_, err := projectdetect.Detect(file)
+		if !errors.Is(err, projectdetect.ErrNotADirectory) {
+			t.Fatalf("Detect(%q) error = %v, want ErrNotADirectory", file, err)
+		}
+	})
+
+	t.Run("root path is an error", func(t *testing.T) {
+		t.Parallel()
+
+		if _, err := projectdetect.Detect("/"); err == nil {
+			t.Fatal("Detect(\"/\") error = nil, want an error")
+		}
 	})
 }
