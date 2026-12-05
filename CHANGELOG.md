@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [0.2.0] - 2026-12-05
+
 Rewritten for modern MCP clients. Records written by 0.1.0 are read when they pass validation; the storage layout (one JSON file per complaint id) is unchanged.
 
 ### Added
@@ -20,6 +24,7 @@ Rewritten for modern MCP clients. Records written by 0.1.0 are read when they pa
 
 ### Changed
 
+- `golang.org/x/text` updated to v0.44.0 (no known vulnerabilities).
 - The tools are `file_complaint`, `list_complaints`, `get_complaint` and `resolve_complaint`.
 - `list_complaints` returns every status by default, newest first, 20 at a time (100 at most).
 - Configuration comes from flags and `COMPLAINTS_MCP_*` environment variables only; config files are no longer read.
@@ -29,7 +34,7 @@ Rewritten for modern MCP clients. Records written by 0.1.0 are read when they pa
 ### Removed
 
 - Caching, tracing, HTML and Markdown export, the LLM enhancement pipeline and the dual project and global stores.
-- The config file layer, `validator`, `testify`, OpenTelemetry and several other dependencies.
+- The config file layer, `validator`, `testify`, OpenTelemetry and several other dependencies. `go-git` is replaced by a `git` subprocess, so `git` must be installed for project labels.
 
 ## [0.1.0] - 2026-01-01
 
