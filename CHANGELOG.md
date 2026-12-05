@@ -6,7 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 Nothing yet.
 
-## [0.2.0] - 2026-12-05
+## [0.2.1] - 2026-12-05
 
 Rewritten for modern MCP clients. Records written by 0.1.0 are read when they pass validation; the storage layout (one JSON file per complaint id) is unchanged.
 
@@ -21,6 +21,9 @@ Rewritten for modern MCP clients. Records written by 0.1.0 are read when they pa
 - Project label detection from the git remote (`owner/repo`).
 - Atomic writes with file mode `0600` and a lock file for concurrent writers.
 - A CI workflow that builds, vets and tests on every pull request.
+- Release artifacts are signed with a Sigstore bundle (one `.sigstore.json` file per asset).
+
+[0.2.0] has no artifacts: its release workflow failed at signing before anything was published. Use 0.2.1.
 
 ### Changed
 
