@@ -32,6 +32,8 @@ Never run `buildflow --fix` here without reading the diff before the auto-commit
 - MCP tool results are text-only.
 - Use `errors.AsType[E]` instead of `errors.As`. Keep `errors.Is` for sentinel values.
 - Use `encoding/json/v2`. It has no `MarshalIndent`; use `json.MarshalWrite(w, v, jsontext.WithIndent("\t"))`.
+- In the tests of another package, compare a stored complaint with `domaintest.AssertComplaint(t, got, want)`. Do not copy field-by-field assertions into a package.
+- Shared helpers live in `internal/domain` (`Labels`, `Shorten`, `FirstNonBlank`). Do not add a package-local copy.
 
 ## Specs
 
