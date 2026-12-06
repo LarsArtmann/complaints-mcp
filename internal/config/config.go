@@ -65,7 +65,7 @@ func Load(flags FlagValues) (Config, error) {
 // resolveSetting picks the value of a setting: the flag when it is set, then
 // the environment variable, then the fallback. source names the flag or the
 // variable that supplied the value, for error messages.
-func resolveSetting(flagValue, flagName, envName, fallback string) (raw, source string) {
+func resolveSetting(flagValue, flagName, envName, fallback string) (string, string) {
 	if flagValue != "" {
 		return flagValue, flagName
 	}

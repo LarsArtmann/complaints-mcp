@@ -24,7 +24,12 @@ func TestFirstNonBlank(t *testing.T) {
 		want     string
 	}{
 		{name: "keeps the value", value: "given", fallback: "other", want: "given"},
-		{name: "keeps a value that surrounds text with whitespace", value: " given ", fallback: "other", want: " given "},
+		{
+			name:     "keeps a value that surrounds text with whitespace",
+			value:    " given ",
+			fallback: "other",
+			want:     " given ",
+		},
 		{name: "uses the fallback for an empty value", value: "", fallback: "other", want: "other"},
 		{name: "uses the fallback for whitespace", value: "  ", fallback: "other", want: "other"},
 	}
