@@ -1,6 +1,9 @@
 package domain
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 // SeverityLow marks a minor inconvenience with an obvious workaround.
 const SeverityLow = Severity("low")
@@ -62,13 +65,8 @@ func (s Severity) IsZero() bool {
 // IsValid reports whether the severity is one of the defined levels.
 func (s Severity) IsValid() bool {
 	levels := severityLevels()
-	for _, candidate := range levels {
-		if s == candidate {
-			return true
-		}
-	}
 
-	return false
+	return slices.Contains(levels[:], s)
 }
 
 // String returns the wire label of the severity.
@@ -80,10 +78,5 @@ func (s Severity) String() string {
 func severityRule() string {
 	levels := severityLevels()
 
-	labels := make([]string, 0, len(levels))
-	for _, candidate := range levels {
-		labels = append(labels, candidate.String())
-	}
-
-	return "must be one of: " + strings.Join(labels, ", ")
+	return oneOfRule(levels[:])
 }
