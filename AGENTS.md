@@ -87,7 +87,8 @@ Quality automation belongs to BuildFlow (`.golangci.yml` is generated and verifi
 - stdlib2lo: `github.com/samber/lo` is not a dependency; plain loops are fine.
 - uuid2stdlib: Go 1.27 has no `crypto/uuid`; `github.com/google/uuid` stays.
 - golangci-lint-auto-configure "gohumanize is recommended": the linter ships only as a plugin; BuildFlow's own go-humanize-linter step covers it.
-- art-dupl in `internal/repo` tests: repeated store setup is intentional test symmetry.
+- art-dupl (BuildFlow step): 7 warnings in `internal/repo/{concurrency,list,store}_test.go`. Each test opens a store in `t.TempDir()` and stores one complaint through `putComplaint` on purpose; the explicit setup is test symmetry.
+- art-dupl run directly (`art-dupl --sort total-tokens -t 1 --suggest-generics --type-aware`): 0 actionable groups since 2026-12-06. What it still labels actionable in tests is visible only with `--show-suppressed --no-actionability` and is accepted: the arrange step in `cmd/complaints-mcp/file_test.go`, the list-and-count assertions in the `repo` and `service` tests, and two-statement field assertions.
 
 ## Releases
 
