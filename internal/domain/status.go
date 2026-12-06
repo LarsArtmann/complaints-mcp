@@ -1,6 +1,9 @@
 package domain
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 // StatusOpen marks a complaint that still awaits a triage decision.
 const StatusOpen = Status("open")
@@ -14,16 +17,42 @@ const StatusRejected = Status("rejected")
 // statusField is the field name of Status values in errors.
 const statusField = "status"
 
-// statusCount is the number of defined triage states.
-const statusCount = 3
+// closingStatusCount is the number of states a triage decision can close a
+// complaint with.
+const closingStatusCount = 2
+
+// statusCount is the number of defined triage states: the open state and
+// every closing state.
+const statusCount = 1 + closingStatusCount
 
 // Status is the triage state of a complaint.
 type Status string
 
-// statuses lists every triage state. It is the single source for validation,
-// error messages and tool schemas.
+// closingStatuses lists every state a triage decision can close a complaint
+// with. It is the single source for validation, error messages, shell
+// completion and tool schemas.
+func closingStatuses() [closingStatusCount]Status {
+	return [closingStatusCount]Status{StatusResolved, StatusRejected}
+}
+
+// ClosingStatuses lists every state a triage decision can close a complaint
+// with.
+func ClosingStatuses() []Status {
+	closing := closingStatuses()
+
+	return closing[:]
+}
+
+// statuses lists every triage state, the open state first and then every
+// closing state. It is the single source for validation, error messages and
+// tool schemas.
 func statuses() [statusCount]Status {
-	return [statusCount]Status{StatusOpen, StatusResolved, StatusRejected}
+	closing := closingStatuses()
+	states := [statusCount]Status{StatusOpen}
+
+	copy(states[1:], closing[:])
+
+	return states
 }
 
 // Statuses lists every triage state.
@@ -51,7 +80,9 @@ func (s Status) IsOpen() bool {
 // IsClosing reports whether the status is a triage decision that ends the
 // open state of a complaint.
 func (s Status) IsClosing() bool {
-	return s == StatusResolved || s == StatusRejected
+	closing := closingStatuses()
+
+	return slices.Contains(closing[:], s)
 }
 
 // ParseClosingStatus validates the status of a triage decision, which must
@@ -71,19 +102,16 @@ func ParseClosingStatus(raw string) (Status, error) {
 
 // closingStatusRule describes the accepted statuses of a triage decision.
 func closingStatusRule() string {
-	return "must be " + StatusResolved.String() + " or " + StatusRejected.String()
+	closing := closingStatuses()
+
+	return oneOfRule(closing[:])
 }
 
 // IsValid reports whether the status is one of the defined states.
 func (s Status) IsValid() bool {
 	states := statuses()
-	for _, candidate := range states {
-		if s == candidate {
-			return true
-		}
-	}
 
-	return false
+	return slices.Contains(states[:], s)
 }
 
 // String returns the wire label of the status.
@@ -95,10 +123,5 @@ func (s Status) String() string {
 func statusRule() string {
 	states := statuses()
 
-	labels := make([]string, 0, len(states))
-	for _, candidate := range states {
-		labels = append(labels, candidate.String())
-	}
-
-	return "must be one of: " + strings.Join(labels, ", ")
+	return oneOfRule(states[:])
 }

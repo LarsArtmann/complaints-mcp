@@ -172,7 +172,7 @@ func (r fieldRule) check() error {
 	if r.max > 0 && utf8.RuneCountInString(trimmed) > r.max {
 		return &ValidationError{
 			Field: r.field,
-			Value: shorten(trimmed),
+			Value: Shorten(trimmed, maxShownValueLength),
 			Rule:  "must not exceed " + strconv.Itoa(r.max) + " characters",
 		}
 	}
@@ -254,10 +254,4 @@ func validateResolution(note, by string) error {
 	_, err := parseLabel[AgentBrand](resolvedByField, by)
 
 	return err
-}
-
-// NormalizeText folds text for duplicate detection: it is case folded and
-// its whitespace is collapsed.
-func NormalizeText(text string) string {
-	return strings.ToLower(strings.Join(strings.Fields(text), " "))
 }
