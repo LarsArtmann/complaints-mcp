@@ -3,6 +3,8 @@
 package domaintest
 
 import (
+	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -15,50 +17,57 @@ import (
 func AssertComplaint(t *testing.T, got, want domain.Complaint) {
 	t.Helper()
 
-	assertEqual(t, "id", got.ID.String(), want.ID.String())
-	assertEqual(t, "project", got.Project.String(), want.Project.String())
-	assertEqual(t, "agent", got.Agent.String(), want.Agent.String())
-	assertEqual(t, "task", got.Task, want.Task)
-	assertEqual(t, "problem", got.Problem, want.Problem)
-	assertEqual(t, "detail", got.Detail, want.Detail)
-	assertEqual(t, "suggestion", got.Suggestion, want.Suggestion)
-	assertEqual(t, "source", got.Source, want.Source)
-	assertEqual(t, "severity", got.Severity, want.Severity)
-	assertEqual(t, "status", got.Status, want.Status)
-	assertEqual(t, "occurrences", got.Occurrences, want.Occurrences)
-	assertEqual(t, "resolvedBy", got.ResolvedBy, want.ResolvedBy)
-	assertEqual(t, "resolution", got.Resolution, want.Resolution)
-
-	assertTime(t, "createdAt", got.CreatedAt, want.CreatedAt)
-	assertTime(t, "updatedAt", got.UpdatedAt, want.UpdatedAt)
-	assertOptionalTime(t, "resolvedAt", got.ResolvedAt, want.ResolvedAt)
+	if found := complaintDifferences(got, want); len(found) > 0 {
+		t.Fatalf("%s", strings.Join(found, "; "))
+	}
 }
 
-func assertEqual[T comparable](t *testing.T, field string, got, want T) {
-	t.Helper()
+// complaintDifferences describes every field in which got and want differ.
+func complaintDifferences(got, want domain.Complaint) []string {
+	var found differences
 
+	found.value("id", got.ID.String(), want.ID.String())
+	found.value("project", got.Project.String(), want.Project.String())
+	found.value("agent", got.Agent.String(), want.Agent.String())
+	found.value("task", got.Task, want.Task)
+	found.value("problem", got.Problem, want.Problem)
+	found.value("detail", got.Detail, want.Detail)
+	found.value("suggestion", got.Suggestion, want.Suggestion)
+	found.value("source", got.Source, want.Source)
+	found.value("severity", got.Severity, want.Severity)
+	found.value("status", got.Status, want.Status)
+	found.value("occurrences", got.Occurrences, want.Occurrences)
+	found.value("resolvedBy", got.ResolvedBy, want.ResolvedBy)
+	found.value("resolution", got.Resolution, want.Resolution)
+	found.time("createdAt", got.CreatedAt, want.CreatedAt)
+	found.time("updatedAt", got.UpdatedAt, want.UpdatedAt)
+	found.optionalTime("resolvedAt", got.ResolvedAt, want.ResolvedAt)
+
+	return found
+}
+
+// differences collects the fields in which two values differ.
+type differences []string
+
+func (d *differences) value(field string, got, want any) {
 	if got != want {
-		t.Fatalf("%s: got %v, want %v", field, got, want)
+		*d = append(*d, fmt.Sprintf("%s: got %v, want %v", field, got, want))
 	}
 }
 
-func assertTime(t *testing.T, field string, got, want time.Time) {
-	t.Helper()
-
+func (d *differences) time(field string, got, want time.Time) {
 	if !got.Equal(want) {
-		t.Fatalf("%s: got %v, want %v", field, got, want)
+		*d = append(*d, fmt.Sprintf("%s: got %v, want %v", field, got, want))
 	}
 }
 
-func assertOptionalTime(t *testing.T, field string, got, want *time.Time) {
-	t.Helper()
-
+func (d *differences) optionalTime(field string, got, want *time.Time) {
 	switch {
 	case want == nil && got != nil:
-		t.Fatalf("%s: got %v, want nil", field, got)
+		*d = append(*d, fmt.Sprintf("%s: got %v, want nil", field, got))
 	case want != nil && got == nil:
-		t.Fatalf("%s: got nil, want %v", field, want)
-	case want != nil && !got.Equal(*want):
-		t.Fatalf("%s: got %v, want %v", field, got, want)
+		*d = append(*d, fmt.Sprintf("%s: got nil, want %v", field, want))
+	case want != nil && got != nil && !got.Equal(*want):
+		*d = append(*d, fmt.Sprintf("%s: got %v, want %v", field, got, want))
 	}
 }
