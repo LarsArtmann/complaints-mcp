@@ -184,7 +184,11 @@ func runResolve(cmd *cobra.Command, cli *app, rawID string, options resolveOptio
 		return err
 	}
 
-	decision, err := service.ParseDecision(options.Status, options.Note, firstNonBlank(options.By, currentUser()))
+	decision, err := service.ParseDecision(
+		options.Status,
+		options.Note,
+		domain.FirstNonBlank(options.By, currentUser()),
+	)
 	if err != nil {
 		return errors.Wrap(err, "read the resolution")
 	}
@@ -327,12 +331,4 @@ func currentUser() string {
 	}
 
 	return current.Username
-}
-
-func firstNonBlank(value, fallback string) string {
-	if value == "" {
-		return fallback
-	}
-
-	return value
 }

@@ -59,7 +59,7 @@ func writeListing(w io.Writer, page service.Page) error {
 			complaint.Project.String(),
 			complaint.Agent.String(),
 			complaint.UpdatedAt.Format(datetimeLayout),
-			shorten(singleLine(complaint.Problem), listProblemRuns),
+			domain.Shorten(singleLine(complaint.Problem), listProblemRuns),
 		}, "\t")
 		if _, err := fmt.Fprintln(table, row); err != nil {
 			return errors.Wrap(err, "write the complaint table")
@@ -147,13 +147,4 @@ func singleLine(text string) string {
 
 func times(count int) string {
 	return strconv.Itoa(count) + " " + english.PluralWord(count, "time", "")
-}
-
-func shorten(text string, limit int) string {
-	runes := []rune(text)
-	if len(runes) <= limit {
-		return text
-	}
-
-	return strings.TrimSpace(string(runes[:limit])) + "..."
 }

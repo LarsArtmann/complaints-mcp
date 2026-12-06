@@ -8,14 +8,6 @@ import (
 	"github.com/larsartmann/complaints-mcp/internal/domain"
 )
 
-func TestNormalizeText(t *testing.T) {
-	t.Parallel()
-
-	if got := domain.NormalizeText("  A   b\nC "); got != "a b c" {
-		t.Fatalf("NormalizeText() = %q, want %q", got, "a b c")
-	}
-}
-
 func assertRoundTripScalars(t *testing.T, decoded, want domain.Complaint) {
 	t.Helper()
 

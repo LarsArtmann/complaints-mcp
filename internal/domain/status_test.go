@@ -2,6 +2,7 @@ package domain_test
 
 import (
 	"errors"
+	"slices"
 	"testing"
 
 	"github.com/larsartmann/complaints-mcp/internal/domain"
@@ -65,6 +66,75 @@ func TestStatuses(t *testing.T) {
 			t.Fatalf("Statuses()[%d] = %q, want %q", i, status, want[i])
 		}
 	}
+}
+
+func TestClosingStatuses(t *testing.T) {
+	t.Parallel()
+
+	closing := domain.ClosingStatuses()
+	want := []domain.Status{domain.StatusResolved, domain.StatusRejected}
+
+	if !slices.Equal(closing, want) {
+		t.Fatalf("ClosingStatuses() = %q, want %q", closing, want)
+	}
+}
+
+func TestStatusIsClosing(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name   string
+		status domain.Status
+		want   bool
+	}{
+		{name: "open is not a decision", status: domain.StatusOpen, want: false},
+		{name: "resolved closes", status: domain.StatusResolved, want: true},
+		{name: "rejected closes", status: domain.StatusRejected, want: true},
+		{name: "unknown does not close", status: domain.Status("done"), want: false},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			if got := tc.status.IsClosing(); got != tc.want {
+				t.Fatalf("IsClosing() = %t, want %t", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestParseClosingStatus(t *testing.T) {
+	t.Parallel()
+
+	t.Run("accepts a closing state", func(t *testing.T) {
+		t.Parallel()
+
+		status, err := domain.ParseClosingStatus(" rejected ")
+		if err != nil {
+			t.Fatalf("ParseClosingStatus() error = %v", err)
+		}
+
+		if status != domain.StatusRejected {
+			t.Fatalf("ParseClosingStatus() = %q, want %q", status, domain.StatusRejected)
+		}
+	})
+
+	t.Run("open names the accepted states", func(t *testing.T) {
+		t.Parallel()
+
+		_, err := domain.ParseClosingStatus("open")
+
+		valErr, ok := errors.AsType[*domain.ValidationError](err)
+		if !ok {
+			t.Fatalf("ParseClosingStatus() error = %T, want *domain.ValidationError", err)
+		}
+
+		want := `invalid status "open": must be one of: resolved, rejected`
+		if valErr.Error() != want {
+			t.Fatalf("Error() = %q, want %q", valErr.Error(), want)
+		}
+	})
 }
 
 func TestStatusIsOpen(t *testing.T) {

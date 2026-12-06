@@ -30,32 +30,17 @@ func enableCompletion(root *cobra.Command, cli *app) {
 
 func registerCompletions(command *cobra.Command, cli *app) {
 	registerProjectFlag(command, cli)
+	registerFixedFlag(command, "severity", domain.Labels(domain.Severities()))
 
 	switch command.Name() {
 	case listUse:
-		registerFixedFlag(command, statusFlag, labelAll(domain.Statuses()))
-		registerFixedFlag(command, "severity", labelAll(domain.Severities()))
-	case fileUse:
-		registerFixedFlag(command, "severity", labelAll(domain.Severities()))
+		registerFixedFlag(command, statusFlag, domain.Labels(domain.Statuses()))
 	case "show", showUse:
 		command.ValidArgsFunction = completeIDs(cli, false)
 	case "resolve", resolveUse:
-		registerFixedFlag(command, resolveStatusFlag, labelAll(closingStatuses()))
+		registerFixedFlag(command, resolveStatusFlag, domain.Labels(domain.ClosingStatuses()))
 		command.ValidArgsFunction = completeIDs(cli, true)
 	}
-}
-
-func closingStatuses() []domain.Status {
-	return []domain.Status{domain.StatusResolved, domain.StatusRejected}
-}
-
-func labelAll[T ~string](values []T) []string {
-	labels := make([]string, 0, len(values))
-	for _, value := range values {
-		labels = append(labels, string(value))
-	}
-
-	return labels
 }
 
 func registerFixedFlag(command *cobra.Command, name string, choices []string) {

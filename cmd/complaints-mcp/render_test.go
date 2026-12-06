@@ -176,24 +176,3 @@ func TestTimes(t *testing.T) {
 		})
 	}
 }
-
-func TestShortenKeepsShortText(t *testing.T) {
-	t.Parallel()
-
-	text := "short"
-	if got := shorten(text, listProblemRuns); got != text {
-		t.Errorf("shorten(%q) = %q, want %q", text, got, text)
-	}
-}
-
-func TestShortenTruncatesLongText(t *testing.T) {
-	t.Parallel()
-
-	text := strings.Repeat("x", listProblemRuns+1)
-	got := shorten(text, listProblemRuns)
-
-	if len(got) != listProblemRuns+3 || !strings.HasSuffix(got, "...") {
-		t.Errorf("shorten() = %d runes, want %d plus an ellipsis",
-			len([]rune(got)), listProblemRuns)
-	}
-}

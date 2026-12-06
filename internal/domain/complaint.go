@@ -209,16 +209,6 @@ func normalizeDraft(draft Draft) Draft {
 	return draft
 }
 
-// shorten abbreviates a value so that error messages stay readable.
-func shorten(value string) string {
-	runes := []rune(value)
-	if len(runes) <= maxShownValueLength {
-		return value
-	}
-
-	return string(runes[:maxShownValueLength]) + "..."
-}
-
 // validateEnums checks the enum and counter invariants of a complaint.
 func (c *Complaint) validateEnums() error {
 	if !c.Severity.IsValid() {

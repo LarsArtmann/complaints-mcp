@@ -96,31 +96,6 @@ func TestCurrentUserIsNotBlank(t *testing.T) {
 	}
 }
 
-func TestFirstNonBlank(t *testing.T) {
-	t.Parallel()
-
-	tests := []struct {
-		name     string
-		value    string
-		fallback string
-		want     string
-	}{
-		{name: "keeps the value", value: "given", fallback: "other", want: "given"},
-		{name: "uses the fallback", value: "", fallback: "other", want: "other"},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-
-			if got := firstNonBlank(tt.value, tt.fallback); got != tt.want {
-				t.Errorf("firstNonBlank(%q, %q) = %q, want %q",
-					tt.value, tt.fallback, got, tt.want)
-			}
-		})
-	}
-}
-
 func TestStdinIsPiped(t *testing.T) {
 	t.Parallel()
 

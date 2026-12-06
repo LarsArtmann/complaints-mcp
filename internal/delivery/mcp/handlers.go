@@ -94,7 +94,7 @@ func (h *handlers) draft(input FileComplaintInput) (domain.Draft, error) {
 		return domain.Draft{}, err
 	}
 
-	agent, err := domain.ParseAgent(firstNonBlank(input.Agent, h.agent.Get()))
+	agent, err := domain.ParseAgent(domain.FirstNonBlank(input.Agent, h.agent.Get()))
 	if err != nil {
 		return domain.Draft{}, explain(toolFile, "", err)
 	}
@@ -157,7 +157,7 @@ func (h *handlers) resolveComplaint(
 	decision, err := service.ParseDecision(
 		input.Status,
 		input.Resolution,
-		firstNonBlank(input.By, h.agent.Get()),
+		domain.FirstNonBlank(input.By, h.agent.Get()),
 	)
 	if err != nil {
 		return nil, ResolveComplaintOutput{}, explain(toolResolve, input.ID, err)
@@ -181,12 +181,4 @@ func newListing(page service.Page) ListComplaintsOutput {
 	}
 
 	return ListComplaintsOutput{Total: page.Total, Returned: len(complaints), Complaints: complaints}
-}
-
-func firstNonBlank(value, fallback string) string {
-	if strings.TrimSpace(value) == "" {
-		return fallback
-	}
-
-	return value
 }

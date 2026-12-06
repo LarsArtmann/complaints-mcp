@@ -5,7 +5,6 @@ import (
 	"context"
 	"log/slog"
 	"os"
-	"strings"
 
 	"github.com/cockroachdb/errors"
 	mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
@@ -55,9 +54,7 @@ func New(opts Options) (*Server, error) {
 		return nil, errors.New("the tool server needs a service")
 	}
 
-	if strings.TrimSpace(opts.Agent) == "" {
-		opts.Agent = domain.DefaultAgent
-	}
+	opts.Agent = domain.FirstNonBlank(opts.Agent, domain.DefaultAgent)
 
 	agent, err := domain.ParseAgent(opts.Agent)
 	if err != nil {
