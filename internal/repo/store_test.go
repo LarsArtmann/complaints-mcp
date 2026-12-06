@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/larsartmann/complaints-mcp/internal/domain"
+	"github.com/larsartmann/complaints-mcp/internal/domain/domaintest"
 	"github.com/larsartmann/complaints-mcp/internal/repo"
 )
 
@@ -220,8 +221,7 @@ func TestRoundTrip(t *testing.T) {
 
 	got := must[domain.Complaint](t)(store.Get(ctx, complaint.ID))
 
-	assertComplaintFields(t, got, complaint)
-	assertComplaintTimestamps(t, got, complaint)
+	domaintest.AssertComplaint(t, got, complaint)
 
 	listed := must[[]domain.Complaint](t)(store.List(ctx))
 	if len(listed) != 1 {
@@ -230,81 +230,5 @@ func TestRoundTrip(t *testing.T) {
 
 	if listed[0].ID.String() != complaint.ID.String() {
 		t.Fatalf("list id: got %q, want %q", listed[0].ID.String(), complaint.ID.String())
-	}
-}
-
-func assertComplaintFields(t *testing.T, got, want domain.Complaint) {
-	t.Helper()
-
-	if got.ID.String() != want.ID.String() {
-		t.Fatalf("id: got %q, want %q", got.ID.String(), want.ID.String())
-	}
-
-	if got.Project.String() != want.Project.String() {
-		t.Fatalf("project: got %q, want %q", got.Project.String(), want.Project.String())
-	}
-
-	if got.Agent.String() != want.Agent.String() {
-		t.Fatalf("agent: got %q, want %q", got.Agent.String(), want.Agent.String())
-	}
-
-	if got.Task != want.Task {
-		t.Fatalf("task: got %q, want %q", got.Task, want.Task)
-	}
-
-	if got.Problem != want.Problem {
-		t.Fatalf("problem: got %q, want %q", got.Problem, want.Problem)
-	}
-
-	if got.Detail != want.Detail {
-		t.Fatalf("detail: got %q, want %q", got.Detail, want.Detail)
-	}
-
-	if got.Suggestion != want.Suggestion {
-		t.Fatalf("suggestion: got %q, want %q", got.Suggestion, want.Suggestion)
-	}
-
-	if got.Source != want.Source {
-		t.Fatalf("source: got %q, want %q", got.Source, want.Source)
-	}
-
-	if got.Severity != want.Severity {
-		t.Fatalf("severity: got %q, want %q", got.Severity, want.Severity)
-	}
-
-	if got.Status != want.Status {
-		t.Fatalf("status: got %q, want %q", got.Status, want.Status)
-	}
-
-	if got.Occurrences != want.Occurrences {
-		t.Fatalf("occurrences: got %d, want %d", got.Occurrences, want.Occurrences)
-	}
-
-	if got.ResolvedBy != want.ResolvedBy {
-		t.Fatalf("resolvedBy: got %q, want %q", got.ResolvedBy, want.ResolvedBy)
-	}
-
-	if got.Resolution != want.Resolution {
-		t.Fatalf("resolution: got %q, want %q", got.Resolution, want.Resolution)
-	}
-}
-
-func assertComplaintTimestamps(t *testing.T, got, want domain.Complaint) {
-	t.Helper()
-
-	if !got.CreatedAt.Equal(want.CreatedAt) {
-		t.Fatalf("createdAt: got %v, want %v", got.CreatedAt, want.CreatedAt)
-	}
-
-	if !got.UpdatedAt.Equal(want.UpdatedAt) {
-		t.Fatalf("updatedAt: got %v, want %v", got.UpdatedAt, want.UpdatedAt)
-	}
-
-	if want.ResolvedAt == nil && got.ResolvedAt != nil {
-		t.Fatalf("resolvedAt: got %v, want nil", got.ResolvedAt)
-	}
-
-	if want.ResolvedAt != nil && (got.ResolvedAt == nil || !got.ResolvedAt.Equal(*want.ResolvedAt)) {
-		t.Fatalf("resolvedAt: got %v, want %v", got.ResolvedAt, want.ResolvedAt)
 	}
 }
