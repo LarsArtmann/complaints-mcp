@@ -62,20 +62,25 @@ func Load(flags FlagValues) (Config, error) {
 	return Config{DataDir: dataDir, Agent: agent, LogLevel: logLevel}, nil
 }
 
+// resolveSetting picks the value of a setting: the flag when it is set, then
+// the environment variable, then the fallback. source names the flag or the
+// variable that supplied the value, for error messages.
+func resolveSetting(flagValue, flagName, envName, fallback string) (raw, source string) {
+	if flagValue != "" {
+		return flagValue, flagName
+	}
+
+	if envValue, ok := os.LookupEnv(EnvPrefix + envName); ok {
+		return envValue, EnvPrefix + envName
+	}
+
+	return fallback, flagName
+}
+
 // resolveDataDir picks the complaint directory from flag, environment or
 // default and makes it absolute.
 func resolveDataDir(flag string) (string, error) {
-	raw := flag
-	source := "--data-dir"
-
-	envRaw, envOK := os.LookupEnv(EnvPrefix + "DATA_DIR")
-	switch {
-	case flag != "":
-	case envOK:
-		raw, source = envRaw, EnvPrefix+"DATA_DIR"
-	default:
-		raw = DefaultDataDir()
-	}
+	raw, source := resolveSetting(flag, "--data-dir", "DATA_DIR", DefaultDataDir())
 
 	if strings.TrimSpace(raw) == "" {
 		return "", errors.Newf("invalid %s %q: must not be empty", source, raw)
@@ -92,17 +97,7 @@ func resolveDataDir(flag string) (string, error) {
 // resolveAgent picks the agent label from flag, environment or default and
 // validates it.
 func resolveAgent(flag string) (string, error) {
-	raw := flag
-	source := "--agent"
-
-	envRaw, envOK := os.LookupEnv(EnvPrefix + "AGENT")
-	switch {
-	case flag != "":
-	case envOK:
-		raw, source = envRaw, EnvPrefix+"AGENT"
-	default:
-		raw = domain.DefaultAgent
-	}
+	raw, source := resolveSetting(flag, "--agent", "AGENT", domain.DefaultAgent)
 
 	agent, err := domain.ParseAgent(raw)
 	if err != nil {
@@ -115,14 +110,7 @@ func resolveAgent(flag string) (string, error) {
 // resolveLogLevel picks the minimum log level from flag, environment or the
 // warn default and validates it.
 func resolveLogLevel(flag string) (slog.Level, error) {
-	raw := flag
-	source := "--log-level"
-
-	if flag == "" {
-		if env, ok := os.LookupEnv(EnvPrefix + "LOG_LEVEL"); ok {
-			raw, source = env, EnvPrefix+"LOG_LEVEL"
-		}
-	}
+	raw, source := resolveSetting(flag, "--log-level", "LOG_LEVEL", "")
 
 	trimmed := strings.TrimSpace(raw)
 	if raw != "" && trimmed == "" {
