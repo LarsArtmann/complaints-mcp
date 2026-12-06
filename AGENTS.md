@@ -20,7 +20,8 @@
 ```
 cmd/complaints-mcp/       CLI (cobra) and entry point; bare binary serves MCP when stdin is a pipe
 internal/
-  domain/                 Complaint, Draft, Status, Severity, labels, ValidationError, NotOpenError
+  domain/                 Complaint, Draft, Status, Severity, labels, ValidationError, NotOpenError; text.go and choice.go hold the helpers the CLI and the MCP tools share
+  domain/domaintest/      test helpers for other packages: AssertComplaint, Must
   repo/                   FileStore (one JSON file per id, flock, atomic 0600 writes)
   service/                File (with folding), List, Get, Resolve, NewFilter, ParseDecision
   delivery/mcp/           tool definitions, handlers, instructions, triage prompt
@@ -59,6 +60,8 @@ Quality automation belongs to BuildFlow (`.golangci.yml` is generated and verifi
 5. **View structs at the boundary:** `brandid.ID` has an unexported field, so tool outputs use plain-string views in `internal/delivery/mcp/dto.go`.
 6. **Text-only tool results:** Crush reads only text content, so `list_complaints` returns one line per complaint.
 7. **No caller-error wrapping:** `service.update` passes `ValidationError`, `NotOpenError` and `repo.ErrNotFound` through unwrapped so callers can match them (one documented `nolint`).
+8. **One list of closing states:** `closingStatuses()` in `internal/domain/status.go` feeds `Statuses()`, `IsClosing`, the validation rule, the shell completion and the `resolve_complaint` schema. A new closing state is one entry there plus `closingStatusCount`.
+9. **Shared helpers have one copy:** `domain.Labels`, `domain.Shorten`, `domain.FirstNonBlank` and `oneOfRule` serve the domain, the CLI and the MCP tools. `firstNonBlank` once existed in `cmd` and in `internal/delivery/mcp` with different ideas of "blank" (empty only versus whitespace), and `shorten` existed three times; do not add package-local copies.
 
 ## Gotchas
 
@@ -93,6 +96,7 @@ Quality automation belongs to BuildFlow (`.golangci.yml` is generated and verifi
 - Assets carry the `.sigstore.json` bundle format that GoReleaser's own config uses (`cosign sign-blob --bundle`). The older `--output-certificate` flag form is rejected by current cosign.
 - Release artifacts: archives, `.deb`, `.rpm`, SBOMs, `checksums.txt`. No Homebrew, Nix or Docker channel exists.
 - Before a release: follow `RELEASE.md` (the shortened `go-release` phases), then tag. A dry run of the release workflow must be green first.
+- `ci.yml` installs GoReleaser with `install-only: true`. goreleaser-action v7 fails with `args input required` when it is meant to install only and `args` is empty (run 47634170042), because it runs `goreleaser <args>` itself otherwise.
 
 ## Common Tasks
 
@@ -109,7 +113,8 @@ Quality automation belongs to BuildFlow (`.golangci.yml` is generated and verifi
 1. Types and invariants in `internal/domain/`; keep invalid states unrepresentable.
 2. Add or adjust the table tests in the same package.
 3. Mirror new limits in the tool schema.
-4. Update `docs/DOMAIN_LANGUAGE.md`, `README.md` and `CHANGELOG.md`.
+4. In the tests of another package, compare a stored complaint with `domaintest.AssertComplaint(t, got, want)` and build fixtures with `domaintest.Must[T](t)(...)` instead of copying field-by-field assertions.
+5. Update `docs/DOMAIN_LANGUAGE.md`, `README.md` and `CHANGELOG.md`.
 
 ## Configuration
 

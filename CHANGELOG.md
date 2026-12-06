@@ -16,6 +16,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - Archive names lose the stray underscore: `complaints-mcp_0.2.2_Linux_x86_64.tar.gz` instead of `complaints-mcp_.0.2.1_Linux_x86_64.tar.gz`.
 - The release footer carries the `cosign verify-blob` and `sha256sum` commands.
+- A decision status other than `resolved` or `rejected` is reported as `must be one of: resolved, rejected`, the wording the status and severity rules already use.
+- `resolve --by` with only whitespace falls back to the logged-in user, as an empty `--by` does.
 
 ### Fixed
 
