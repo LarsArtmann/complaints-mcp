@@ -65,7 +65,7 @@ func newListCommand(cli *app) *cobra.Command {
 	}
 
 	flags := command.Flags()
-	flags.StringVar(&options.Project, "project", "", `Only complaints of this project, for example "owner/repo"`)
+	flags.StringVar(&options.Project, projectFlag, "", `Only complaints of this project, for example "owner/repo"`)
 	flags.StringVar(&options.Status, "status", "", "Only complaints in this state: open, resolved or rejected")
 	flags.StringVar(
 		&options.Severity,
@@ -237,7 +237,7 @@ reported again for the same open complaint raises its occurrence count.`,
 	)
 	flags.StringVar(
 		&options.Project,
-		"project",
+		projectFlag,
 		"",
 		`Project label such as "owner/repo" (default: detected from the current directory)`,
 	)

@@ -5,6 +5,11 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Snapshot only: build, SBOM and sign, but publish nothing. Untick to run the real release for the selected tag."
+        type: boolean
+        default: true
 
 concurrency:
   group: release-${{ github.ref }}
@@ -19,6 +24,14 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
+      - name: Manual runs must select a version tag
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          if [[ ! "${GITHUB_REF}" =~ ^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+ ]]; then
+            echo "::error::Manual release runs need a vX.Y.Z tag selected as the ref, got '${GITHUB_REF}'. Nothing was built or released."
+            exit 1
+          fi
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -40,7 +53,7 @@ jobs:
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           version: "~> v2"
-          args: release --clean
+          args: release --clean${{ inputs.dry_run == true && ' --snapshot' || '' }}
         env:
           GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
           GITHUB_OWNER: ${{github.repository_owner}}

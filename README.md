@@ -13,11 +13,20 @@ Agents hit unclear docs constantly and the feedback evaporates with the session.
 
 ## Install
 
+Go 1.27 or newer:
+
 ```sh
 go install github.com/larsartmann/complaints-mcp/cmd/complaints-mcp@latest
 ```
 
-Prebuilt binaries for Linux, macOS and Windows are attached to each [release](https://github.com/LarsArtmann/complaints-mcp/releases).
+Or download an asset from [release v0.2.1](https://github.com/LarsArtmann/complaints-mcp/releases/tag/v0.2.1), the first release. Every release ships tarballs named `complaints-mcp_<version>_<Linux|Darwin|Windows>_<x86_64|arm64>.tar.gz`, `.deb`, `.rpm` and `.apk` packages, `checksums.txt`, one syft SPDX SBOM (`.sbom.json`) per archive and a `<asset>.sigstore.json` bundle next to every asset (keyless Sigstore signatures made by the release workflow). There is no Homebrew, Nix or Docker channel.
+
+Verify a download with cosign 2.x:
+
+```sh
+cosign verify-blob --bundle complaints-mcp_0.2.1_Linux_x86_64.tar.gz.sigstore.json --certificate-identity-regexp 'https://github.com/LarsArtmann/complaints-mcp/.github/workflows/release.yml@refs/tags/v0.2.1' --certificate-oidc-issuer https://token.actions.githubusercontent.com complaints-mcp_0.2.1_Linux_x86_64.tar.gz
+sha256sum -c --ignore-missing checksums.txt
+```
 
 ## Register with an MCP client
 
@@ -31,7 +40,7 @@ mcp add complaints --command complaints-mcp --args serve --env COMPLAINTS_MCP_AG
 permissions allow mcp__complaints__list_complaints mcp__complaints__get_complaint
 ```
 
-Crush v0.104 (verified live) names the tools `mcp_complaints_<tool>` with single underscores; v0.105 changes the separator to `mcp__complaints__<tool>` as written above (read from its source, not yet tested). Check the names your client shows and use those.
+Crush v0.104.0 (verified live) names the tools `mcp_complaints_<tool>` with single underscores; v0.105 changes the separator to `mcp__complaints__<tool>` as written above (read from its source, not yet tested). Check the names your client shows and use those.
 
 What you get in Crush:
 
@@ -44,6 +53,8 @@ What you get in Crush:
 The server starts in the workspace directory, so the project label is detected from the git remote of the project you have open.
 
 Other clients: point their MCP configuration at the command `complaints-mcp` with the argument `serve`.
+
+To teach the agents of that project when and how to file, paste the copy-pasteable snippet from [docs/AGENT_SNIPPET.md](docs/AGENT_SNIPPET.md) into its `AGENTS.md`.
 
 ## Tools
 
@@ -69,7 +80,7 @@ complaints-mcp file --task "deploy" --problem "flake output path is undocumented
 complaints-mcp serve                     # what MCP clients run
 ```
 
-`list` and `show` take `--json` to print the stored record. Run `complaints-mcp --help` or `<command> --help` for every flag.
+`list` and `show` take `--json` to print the stored record. Run `complaints-mcp --help` or `<command> --help` for every flag. Shell completion (`complaints-mcp completion bash`, `zsh`, `fish` or `powershell` prints the line to enable it) completes stored project labels for `--project`, stored ids for `show` and `resolve`, and the status and severity values.
 
 ## Configuration
 

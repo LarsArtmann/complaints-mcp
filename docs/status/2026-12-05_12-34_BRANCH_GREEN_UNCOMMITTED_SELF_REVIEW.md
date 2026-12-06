@@ -52,29 +52,29 @@ Scope line: this report covers the session of 2026-12-04 19:38 to 23:20 (from th
 
 ## f) Up to 50 things to do next
 
-1. Commit the 36 files. Restart the auto-commit daemon if it is stuck (no commit since 2026-12-04 17:10), or commit with the pre-commit hook fixed or bypassed with your approval.
-2. Merge `revive/modern-agents` into `master` as one squash commit with a real message.
-3. Tag and publish `v0.2.0`; watch the release workflow.
-4. Close or re-triage the open GitHub issues and the Dependabot updates that describe removed layers; comment with a pointer to the CHANGELOG.
-5. Register the server in the global `crushrc` (recipe in `README.md`) and run `/complaints:triage` once on a real project.
-6. Repoint `.crush` to `/mnt/hot/crush/complaints-mcp` (needs sudo).
-7. File the BuildFlow issues: the `Name()` auto-fix on storage-key brands, the pre-commit hook `Unknown flag: --parallel`, the auto-configure config that fails verification on golangci-lint 2.15.0.
-8. Repeat the second live Crush check (listing tool, `/complaints:triage`, `instructions` visible) now that the provider limit has reset.
-9. Verify the tool names on Crush v0.105 once it is installed; the README marks them as source-read.
-10. Look at the Crush warning `Failed to shutdown MCP client name=complaints error="exec: canceling Cmd: no such process"` and decide whether it is Crush's kill-then-cancel order (benign) or the server exiting early.
-11. Decide whether `resolve_complaint` must require a resolution note (optional today).
-12. Decide whether `list` shows only the current project by default.
-13. Write the AGENTS.md snippet (or a skill) that tells agents when and how to file an actionable complaint.
-14. Rewrite `CONTRIBUTING.md` for this repository or delete it and document why.
-15. Change `~/go/bin/complaints-mcp` to a real `go install` after the commit, so the version string carries the right commit.
-16. Re-run the export check on the committed tree.
-17. Review the diff of the `buildflow format` run on the three annotated reports and on `AGENTS.md`, `README.md`, `SECURITY.md` (tables realigned by dprint).
-18. Add the two dependency changes to the CHANGELOG `Unreleased` entry (go-git removed, `golang.org/x/text` v0.44.0) if you want them listed.
-19. Import tool for 0.1.0 records that fail validation (report what was skipped and why).
-20. `complaints-mcp list --project` completion from the stored labels.
-21. Decide on a Streamable HTTP transport for clients that cannot start processes.
-22. Decide whether the remaining BuildFlow warnings should get a `warnings_budget` or a baseline file (`.buildflow.yml` does not exist; the non-fixes live only in `AGENTS.md`).
-23. Record the subagent fallback rule and the `go install` hook block in `AGENTS.md`.
+~~1. Commit the 36 files. Restart the auto-commit daemon if it is stuck (no commit since 2026-12-04 17:10), or commit with the pre-commit hook fixed or bypassed with your approval.~~ done — committed by the daemon, master at 838185d
+~~2. Merge `revive/modern-agents` into `master` as one squash commit with a real message.~~ done — squash commit 995b68e
+~~3. Tag and publish `v0.2.0`; watch the release workflow.~~ done — published as v0.2.1 (v0.2.0 has no assets)
+~~4. Close or re-triage the open GitHub issues and the Dependabot updates that describe removed layers; comment with a pointer to the CHANGELOG.~~ done — 16 issues and 3 pull requests closed on 2026-12-06
+5. Register the server in the global `crushrc` (recipe in `README.md`) and run `/complaints:triage` once on a real project. **→ open, TODO_LIST.md**
+6. Repoint `.crush` to `/mnt/hot/crush/complaints-mcp` (needs sudo). **→ open, TODO_LIST.md (needs sudo)**
+7. File the BuildFlow issues: the `Name()` auto-fix on storage-key brands, the pre-commit hook `Unknown flag: --parallel`, the auto-configure config that fails verification on golangci-lint 2.15.0. **→ open, TODO_LIST.md**
+8. Repeat the second live Crush check (listing tool, `/complaints:triage`, `instructions` visible) now that the provider limit has reset. **→ open, TODO_LIST.md (listing call seen live on v0.104 on 2026-12-06, triage prompt not run)**
+9. Verify the tool names on Crush v0.105 once it is installed; the README marks them as source-read. **→ open, TODO_LIST.md (v0.104.0 installed)**
+~~10. Look at the Crush warning `Failed to shutdown MCP client name=complaints error="exec: canceling Cmd: no such process"` and decide whether it is Crush's kill-then-cancel order (benign) or the server exiting early.~~ **NOT-DO — not investigated; the server exits when stdin closes.**
+11. Decide whether `resolve_complaint` must require a resolution note (optional today). **→ owner decision, TODO_LIST.md**
+12. Decide whether `list` shows only the current project by default. **→ owner decision, TODO_LIST.md**
+~~13. Write the AGENTS.md snippet (or a skill) that tells agents when and how to file an actionable complaint.~~ done — docs/AGENT_SNIPPET.md
+~~14. Rewrite `CONTRIBUTING.md` for this repository or delete it and document why.~~ done — CONTRIBUTING.md rewritten for this repository
+~~15. Change `~/go/bin/complaints-mcp` to a real `go install` after the commit, so the version string carries the right commit.~~ **NOT-DO — the permission hook blocks go install; the release asset is installed.**
+~~16. Re-run the export check on the committed tree.~~ done — git archive v0.2.1 builds and vets clean on 2026-12-06
+~~17. Review the diff of the `buildflow format` run on the three annotated reports and on `AGENTS.md`, `README.md`, `SECURITY.md` (tables realigned by dprint).~~ done — the reports and docs are unchanged by it
+~~18. Add the two dependency changes to the CHANGELOG `Unreleased` entry (go-git removed, `golang.org/x/text` v0.44.0) if you want them listed.~~ done — CHANGELOG.md 0.2.1 section
+19. Import tool for 0.1.0 records that fail validation (report what was skipped and why). **→ open, TODO_LIST.md**
+~~20. `complaints-mcp list --project` completion from the stored labels.~~ done — cmd/complaints-mcp/completion.go with tests
+21. Decide on a Streamable HTTP transport for clients that cannot start processes. **→ owner decision, TODO_LIST.md**
+~~22. Decide whether the remaining BuildFlow warnings should get a `warnings_budget` or a baseline file (`.buildflow.yml` does not exist; the non-fixes live only in `AGENTS.md`).~~ **NOT-DO — the non-fixes are listed in AGENTS.md.**
+~~23. Record the subagent fallback rule and the `go install` hook block in `AGENTS.md`.~~ done — AGENTS.md Subagents section and Gotchas
 
 ## g) Questions I can not answer myself
 

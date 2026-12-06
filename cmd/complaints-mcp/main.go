@@ -37,7 +37,10 @@ information that blocked a task. AI agents file and read complaints through the
 MCP tools of "serve"; people triage them with the other commands.
 
 Complaints are stored as JSON files in a directory on this machine and are
-never sent anywhere.`
+never sent anywhere.
+
+Shell completion: run "complaints-mcp completion bash -h" (or zsh, fish,
+powershell) for the line that enables it in your shell.`
 
 func main() {
 	os.Exit(run())
@@ -96,6 +99,7 @@ func newRootCommand() *cobra.Command {
 		newResolveCommand(cli),
 		newFileCommand(cli),
 	)
+	enableCompletion(root, cli)
 
 	return root
 }

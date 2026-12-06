@@ -40,13 +40,7 @@ builds:
 
 archives:
   - id: default
-    name_template: >-
-      {{ .ProjectName }}_
-      {{ .Version }}_
-      {{- title .Os }}_
-      {{- if eq .Arch "amd64" }}x86_64
-        {{- else if eq .Arch "386" }}i386
-        {{- else }}{{ .Arch }}{{ end }}
+    name_template: '{{ .ProjectName }}_{{ .Version }}_{{ title .Os }}_{{ if eq .Arch "amd64" }}x86_64{{ else if eq .Arch "386" }}i386{{ else }}{{ .Arch }}{{ end }}'
     files:
       - LICENSE*
       - README*
@@ -114,4 +108,26 @@ release:
   footer: |
     ## Installation
 
-    Download the appropriate binary for your platform from the assets below.
+    Download the appropriate binary for your platform from the assets below, or install it with Go:
+
+    ```sh
+    go install github.com/larsartmann/complaints-mcp/cmd/complaints-mcp@v{{ .Version }}
+    ```
+
+    ## Verification
+
+    Each asset has a detached signature. Replace `<asset>` with a downloaded file name:
+
+    ```sh
+    cosign verify-blob \
+      --bundle <asset>.sigstore.json \
+      --certificate-identity-regexp 'https://github.com/LarsArtmann/complaints-mcp/.github/workflows/release.yml@refs/tags/v{{ .Version }}' \
+      --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+      <asset>
+    ```
+
+    Check the files you downloaded against `checksums.txt`:
+
+    ```sh
+    sha256sum -c --ignore-missing checksums.txt
+    ```

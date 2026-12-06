@@ -25,16 +25,16 @@ Session facts: branch `revive/modern-agents`, base commit `983005d`. Commands ra
 
 ## f) Next steps (in order)
 
-1. Merge `revive/modern-agents` into `master` (squash), then tag and publish `v0.2.0`; confirm the release workflow passes.
-2. Commit messages: accept the daemon history and squash on merge, or rewrite the branch.
-3. Close or re-triage the open GitHub issues and the Dependabot updates.
-4. Register the server in the global `crushrc`, then run `/complaints:triage` once on a real project.
-5. Repoint `.crush` to `/mnt/hot/crush/complaints-mcp` (needs sudo).
-6. Decide whether `resolve_complaint` must require a resolution note and whether `list` defaults to the current project.
-7. File the BuildFlow issues: the `Name()` auto-fix, the pre-commit hook flag, the auto-configure config.
-8. Verify the tool names on Crush v0.105 and repeat the second live Crush check once the provider limit resets.
-9. Write the AGENTS.md snippet that tells agents when and how to file an actionable complaint.
-10. Remove the session leftovers: `~/.cache/complaints-mcp`, `/tmp/cm_crush`, `/tmp/cm_probe*`.
+~~1. Merge `revive/modern-agents` into `master` (squash), then tag and publish `v0.2.0`; confirm the release workflow passes.~~ done — merged as 995b68e, released as v0.2.1 (v0.2.0 run failed, tag kept)
+2. Commit messages: accept the daemon history and squash on merge, or rewrite the branch. **→ owner decision, TODO_LIST.md**
+~~3. Close or re-triage the open GitHub issues and the Dependabot updates.~~ done — 16 issues and 3 pull requests closed on 2026-12-06
+4. Register the server in the global `crushrc`, then run `/complaints:triage` once on a real project. **→ open, TODO_LIST.md**
+5. Repoint `.crush` to `/mnt/hot/crush/complaints-mcp` (needs sudo). **→ open, TODO_LIST.md (needs sudo)**
+6. Decide whether `resolve_complaint` must require a resolution note and whether `list` defaults to the current project. **→ owner decision, TODO_LIST.md**
+7. File the BuildFlow issues: the `Name()` auto-fix, the pre-commit hook flag, the auto-configure config. **→ open, TODO_LIST.md**
+8. Verify the tool names on Crush v0.105 and repeat the second live Crush check once the provider limit resets. **→ open, TODO_LIST.md (tool call name seen live on v0.104 on 2026-12-06)**
+~~9. Write the AGENTS.md snippet that tells agents when and how to file an actionable complaint.~~ done — docs/AGENT_SNIPPET.md
+~~10. Remove the session leftovers: `~/.cache/complaints-mcp`, `/tmp/cm_crush`, `/tmp/cm_probe*`.~~ done — caches and temp dirs trashed on 2026-12-06
 
 ## g) Questions
 

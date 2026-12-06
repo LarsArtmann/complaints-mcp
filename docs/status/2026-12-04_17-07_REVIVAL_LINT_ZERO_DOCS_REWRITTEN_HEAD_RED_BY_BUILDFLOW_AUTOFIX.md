@@ -85,28 +85,28 @@ Product
 ## f) Next steps (in order)
 
 ~~1. D1: delete the three `Name()` methods, run `go test ./... -race -count=1`, confirm 6 packages ok.~~ done — Name() methods removed; 7 packages ok
-2. Suppress BD001 for the three brands in `.buildflow.yml` (or record the non-fix) and re-run `buildflow --build-mode dev` WITHOUT `--fix`; read the diff after any future fix run before it reaches the daemon.
+~~2. Suppress BD001 for the three brands in `.buildflow.yml` (or record the non-fix) and re-run `buildflow --build-mode dev` WITHOUT `--fix`; read the diff after any future fix run before it reaches the daemon.~~ done — the non-fix list is in AGENTS.md; no fix run since
 ~~3. `release.yml`: add `concurrency: { group: release, "cancel-in-progress": false }`.~~ done — concurrency block added
-4. `SECURITY.md`: restore a truthful `Security Practices` section (CI build, vet, race tests; Dependabot).
+~~4. `SECURITY.md`: restore a truthful `Security Practices` section (CI build, vet, race tests; Dependabot).~~ done — SECURITY.md has a Security Practices section
 ~~5. `render.go`: replace `times()` with `github.com/dustin/go-humanize/english` or drop the manual plural.~~ done — english.PluralWord
 ~~6. `detector.go`: replace go-git with `git config --get remote.origin.url` run in the git root; drop the dependency with `buildflow -s gomod-check --fix`; keep the tests.~~ done — git config subprocess; go-git dropped
-7. Split to 350 lines: `cmd/complaints-mcp/cli_test.go` (935), `internal/repo/store_test.go` (674), `internal/service/service_test.go` (643), `internal/domain/complaint_test.go` (553), `internal/delivery/mcp/server_test.go` (399), `internal/service/service.go` (351). Six subagents, one file each, disjoint.
+~~7. Split to 350 lines: `cmd/complaints-mcp/cli_test.go` (935), `internal/repo/store_test.go` (674), `internal/service/service_test.go` (643), `internal/domain/complaint_test.go` (553), `internal/delivery/mcp/server_test.go` (399), `internal/service/service.go` (351). Six subagents, one file each, disjoint.~~ done — every Go file at 350 lines or fewer
 ~~8. `buildflow --build-mode dev` to exit 0, then a full `buildflow` run.~~ done — dev exit 69 only on docs-gates; full run 52 of 52 steps
 ~~9. `buildflow -s govulncheck`: read and fix or document.~~ done — 0 vulnerabilities after x/text bump
 ~~10. `docs-gates freshness` and `docs-gates freshness --audit-all`: read, fix.~~ done — closed by this annotation sweep
 ~~11. Update `AGENTS.md` with the non-fix list (E2 to E4, BD001) and the fix-run trap.~~ done — AGENTS.md non-fix list and fix-run trap
-12. README: re-verify the tool names on v0.104.0 from the live session log of A6; mark the v0.105 form as source-read.
-13. Second live Crush run: listing tool, `/complaints:triage`, `instructions` visible; find out why the second run printed nothing.
+~~12. README: re-verify the tool names on v0.104.0 from the live session log of A6; mark the v0.105 form as source-read.~~ done — README.md marks the v0.104 names as verified live
+~~13. Second live Crush run: listing tool, `/complaints:triage`, `instructions` visible; find out why the second run printed nothing.~~ done — listing tool live on 2026-12-06; the triage prompt needs an interactive session
 ~~14. Re-check `.goreleaser.yaml` with `goreleaser check` after the dependency changes; `goreleaser build --snapshot --single-target` as a dry run.~~ done — goreleaser check and snapshot pass
 ~~15. `go install ./cmd/complaints-mcp`; run `complaints-mcp --version` and the CLI smoke test again.~~ done — snapshot binary placed in ~/go/bin; smoke test passes
 ~~16. Coverage after the splits; close any gap under 80%.~~ done — 84.2 to 98.0 percent
 ~~17. Re-run the `.gitignore` export check (`git archive $(git write-tree)`) on the final tree.~~ done — export of the working tree builds and vets clean
 ~~18. Trash `~/.cache/complaints-mcp`, `/tmp/cm_probe`, `/tmp/cm_crush` (the last one holds the isolated Crush config with a meter key reference, not the key).~~ done — leftovers removed 2026-12-04
 19. Commit with real messages if the hook is bypassable with the owner's approval, or accept the daemon history and squash on merge. **→ TODO_LIST.md: commit messages or squash (owner)**
-20. Close the GitHub issues that describe removed layers, with a comment pointing at the CHANGELOG.
-21. Tag `v0.2.0`, watch the release workflow.
-22. Merge `revive/modern-agents` into `master`. **→ TODO_LIST.md (owner decision)**
-23. Register the server in the owner's crush-config `crushrc` (owner action) and run `complaints:triage` once on a real project.
+~~20. Close the GitHub issues that describe removed layers, with a comment pointing at the CHANGELOG.~~ done — 16 issues closed on 2026-12-06
+~~21. Tag `v0.2.0`, watch the release workflow.~~ done — v0.2.0 failed and has no assets, v0.2.1 is the first signed release
+~~22. Merge `revive/modern-agents` into `master`.~~ done — squash-merged as 995b68e; **→ TODO_LIST.md (owner decision)**
+23. Register the server in the owner's crush-config `crushrc` (owner action) and run `complaints:triage` once on a real project. **→ open, TODO_LIST.md**
 ~~24. Add CONTRIBUTING.md (go-structure-linter info finding).~~ done — CONTRIBUTING.md exists
 25. File the BuildFlow issues (E8, E9). **→ TODO_LIST.md: BuildFlow upstream issues**
 

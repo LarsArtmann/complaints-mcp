@@ -44,6 +44,12 @@ Every Go file stays at 350 lines or fewer (file-size-check): split by topic (`fi
 
 Quality automation belongs to BuildFlow (`.golangci.yml` is generated and verified by it; `dprint.json` too). Run `buildflow`, not the underlying tools.
 
+## Subagents
+
+- Dispatch one subagent first and confirm the provider answers before scaling; at most four at once, the box load makes test runs take minutes.
+- On a provider rate limit, move the running agents to another model (`agent_send` with a model) instead of abandoning the fan-out.
+- Give each subagent one file or one test, the exact verification command and a five-line report format.
+
 ## Key Design Decisions
 
 1. **Phantom types:** `ComplaintID` (UUIDv7), `Project` and `Agent` are branded IDs with unnamed brands, so `String()` is the bare value (file names, wire values).
@@ -57,12 +63,14 @@ Quality automation belongs to BuildFlow (`.golangci.yml` is generated and verifi
 ## Gotchas
 
 - **Never run `buildflow --fix` here without reading the diff before the auto-commit daemon picks it up.** On 2026-12-04 its brandid-lint repair added `Name() string` methods to the three ID brands; a named brand makes `brandid.ID.String()` return `Complaint:<uuid>`, so every stored id and file name was prefixed and 5 of 7 packages failed. The brands now carry in-source `// brandid-lint:ignore(BD001) <reason>` directives (keep the space after `//`, gofumpt requires it), so the repair skips them.
-- BuildFlow reports `filesScanned: 0` in its finding JSON even for a real scan; trust a zero only from an uncached run (`BUILDFLOW_NO_RESULT_CACHE=1`).
+- BuildFlow reports `filesScanned: 0` in its finding JSON even for a real scan; trust a zero only from an uncached run (`BUILDFLOW_NO_RESULT_CACHE=1`). The same cache replays "directory dist exists but is not ignored in go.mod" after a local `goreleaser` snapshot's `dist/` is gone; the uncached run is clean.
 
 - `.gitignore` anchors the binary pattern as `/complaints-mcp`; an unanchored pattern also ignored the `cmd/complaints-mcp/` source directory.
-- The BuildFlow pre-commit hook currently fails with `Unknown flag: --parallel` (BuildFlow binary `478945b`); the auto-commit daemon is how work lands on the branch.
+- The pre-commit hook is the one `buildflow precommit install --force` generates (about 40 s per commit). An older generated copy passed the removed `--parallel` flag and failed every commit until 2026-12-05; after a BuildFlow upgrade that changes hook flags, reinstall rather than patch by hand.
 - `errors.AsType[E](err)` replaces `errors.As` (Go 1.26+); keep `errors.Is` for sentinel values.
 - `encoding/json/v2` has no `MarshalIndent`: use `json.MarshalWrite(w, v, jsontext.WithIndent("\t"))`.
+- A Crush session in yolo mode blocks `go install` and `go mod init`; install the release asset instead, and prove the module path with `https://proxy.golang.org/github.com/larsartmann/complaints-mcp/@v/<version>.info`.
+- `cosign` is not on PATH; `nix run nixpkgs#cosign -- verify-blob --bundle <asset>.sigstore.json --certificate-identity "https://github.com/LarsArtmann/complaints-mcp/.github/workflows/release.yml@refs/tags/v<version>" --certificate-oidc-issuer https://token.actions.githubusercontent.com <asset>` verifies a release asset (v0.2.1 passed on 2026-12-05).
 
 ## BuildFlow findings that are deliberate non-fixes
 
@@ -77,6 +85,14 @@ Quality automation belongs to BuildFlow (`.golangci.yml` is generated and verifi
 - uuid2stdlib: Go 1.27 has no `crypto/uuid`; `github.com/google/uuid` stays.
 - golangci-lint-auto-configure "gohumanize is recommended": the linter ships only as a plugin; BuildFlow's own go-humanize-linter step covers it.
 - art-dupl in `internal/repo` tests: repeated store setup is intentional test symmetry.
+
+## Releases
+
+- Tag `vX.Y.Z` on `master` starts `.github/workflows/release.yml` (GoReleaser, keyless Sigstore bundles). The plain CI workflow never runs it, so a green `ci.yml` proves nothing about the release path; test changes to `.goreleaser.yaml` with a dry run before tagging.
+- Tags are immutable: `proxy.golang.org` indexes a tag minutes after the push. A broken release is fixed with a new version, never by moving the tag (`v0.2.0` has no assets; `v0.2.1` is the first signed release).
+- Assets carry the `.sigstore.json` bundle format that GoReleaser's own config uses (`cosign sign-blob --bundle`). The older `--output-certificate` flag form is rejected by current cosign.
+- Release artifacts: archives, `.deb`, `.rpm`, SBOMs, `checksums.txt`. No Homebrew, Nix or Docker channel exists.
+- Before a release: follow `RELEASE.md` (the shortened `go-release` phases), then tag. A dry run of the release workflow must be green first.
 
 ## Common Tasks
 

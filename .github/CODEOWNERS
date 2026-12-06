@@ -1,0 +1,4 @@
+# Every change and every tag is reviewed by the owner.
+# The release workflow is the only path that publishes; a tag goes out after a
+# green dry run of it (see RELEASE.md).
+* @LarsArtmann

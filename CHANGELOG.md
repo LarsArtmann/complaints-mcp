@@ -4,7 +4,22 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- Shell completion for the CLI: `complaints-mcp completion bash|zsh|fish|powershell`; `list --project` completes the stored project labels, `show` and `resolve` complete stored ids, `--status` and `--severity` complete their values.
+- `docs/AGENT_SNIPPET.md`, a snippet for a project's `AGENTS.md` that tells agents when and how to file.
+- `RELEASE.md`, the release checklist with the manual fallback.
+- Release dry run: `workflow_dispatch` on the release workflow with a `dry_run` input (snapshot: build, SBOM and sign, publish nothing).
+- `goreleaser check` in CI and `.github/CODEOWNERS`.
+
+### Changed
+
+- Archive names lose the stray underscore: `complaints-mcp_0.2.2_Linux_x86_64.tar.gz` instead of `complaints-mcp_.0.2.1_Linux_x86_64.tar.gz`.
+- The release footer carries the `cosign verify-blob` and `sha256sum` commands.
+
+### Fixed
+
+- `CONTRIBUTING.md` described nothing; it now documents the commands, rules and release path of this repository.
 
 ## [0.2.1] - 2026-12-05
 
