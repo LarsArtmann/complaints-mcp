@@ -120,10 +120,16 @@ func requireContains(t *testing.T, text string, wants ...string) {
 	}
 }
 
-func requireMentions(t *testing.T, err error, want string) {
+func requireFailure(t *testing.T, err error, wants ...string) {
 	t.Helper()
 
-	if !strings.Contains(err.Error(), want) {
-		t.Errorf("error %v misses %q", err, want)
+	if err == nil {
+		t.Fatalf("error = nil, want one that mentions %q", wants)
+	}
+
+	for _, want := range wants {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("error %v misses %q", err, want)
+		}
 	}
 }

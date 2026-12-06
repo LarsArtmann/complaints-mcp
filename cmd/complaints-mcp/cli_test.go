@@ -119,11 +119,8 @@ func TestListRejectsInvalidFilter(t *testing.T) {
 	command := newListCommand(newTestApp(t))
 
 	err := executeCommand(t, command, &output, "--severity", "bogus")
-	if err == nil {
-		t.Fatal("list = nil error, want an error")
-	}
 
-	requireMentions(t, err, "severity")
+	requireFailure(t, err, "severity")
 }
 
 func TestShowComplaint(t *testing.T) {
@@ -180,11 +177,8 @@ func TestShowUnknownIDMentionsTheID(t *testing.T) {
 	command := newShowCommand(newTestApp(t))
 
 	err := executeCommand(t, command, &output, knownID)
-	if err == nil {
-		t.Fatal("show = nil error, want an error")
-	}
 
-	requireMentions(t, err, knownID)
+	requireFailure(t, err, knownID)
 }
 
 func TestShowMalformedIDIsRejected(t *testing.T) {
@@ -195,11 +189,8 @@ func TestShowMalformedIDIsRejected(t *testing.T) {
 	command := newShowCommand(newTestApp(t))
 
 	err := executeCommand(t, command, &output, malformed)
-	if err == nil {
-		t.Fatal("show = nil error, want an error")
-	}
 
-	requireMentions(t, err, "complaint id")
+	requireFailure(t, err, "complaint id")
 }
 
 func TestResolveSuccess(t *testing.T) {
@@ -235,12 +226,8 @@ func TestResolveTwiceFails(t *testing.T) {
 	}
 
 	err := executeCommand(t, newResolveCommand(cli), &bytes.Buffer{}, args...)
-	if err == nil {
-		t.Fatal("second resolve = nil error, want an error")
-	}
 
-	requireMentions(t, err, "already")
-	requireMentions(t, err, "resolved")
+	requireFailure(t, err, "already", "resolved")
 }
 
 func TestResolveRejectsOpenStatus(t *testing.T) {
@@ -252,11 +239,8 @@ func TestResolveRejectsOpenStatus(t *testing.T) {
 	args := []string{stored.ID.String(), "--status", "open"}
 
 	err := executeCommand(t, newResolveCommand(cli), &bytes.Buffer{}, args...)
-	if err == nil {
-		t.Fatal("resolve = nil error, want an error")
-	}
 
-	requireMentions(t, err, "invalid status")
+	requireFailure(t, err, "invalid status")
 }
 
 func TestResolveBlankDeciderFallsBackToUser(t *testing.T) {

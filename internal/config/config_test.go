@@ -253,11 +253,9 @@ func TestNewLogger(t *testing.T) {
 		t.Errorf("buffer = %q, want containing warn message", buf.String())
 	}
 
-	if strings.Contains(buf.String(), "debug message") {
-		t.Errorf("buffer = %q, want debug message dropped", buf.String())
-	}
-
-	if strings.Contains(buf.String(), "info message") {
-		t.Errorf("buffer = %q, want info message dropped", buf.String())
+	for _, dropped := range []string{"debug message", "info message"} {
+		if strings.Contains(buf.String(), dropped) {
+			t.Errorf("buffer = %q, want %q dropped", buf.String(), dropped)
+		}
 	}
 }

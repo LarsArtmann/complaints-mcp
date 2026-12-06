@@ -71,11 +71,8 @@ func TestFileRejectsInvalidValues(t *testing.T) {
 		args[len(args)-1] = longLabel
 
 		err := executeCommand(t, newFileCommand(newTestApp(t)), &bytes.Buffer{}, args...)
-		if err == nil {
-			t.Fatal("file = nil error, want an error")
-		}
 
-		requireMentions(t, err, "project")
+		requireFailure(t, err, "project")
 	})
 
 	t.Run("invalid severity", func(t *testing.T) {
@@ -84,11 +81,8 @@ func TestFileRejectsInvalidValues(t *testing.T) {
 		args := append(append([]string{}, fileArgs...), "--severity", "bogus")
 
 		err := executeCommand(t, newFileCommand(newTestApp(t)), &bytes.Buffer{}, args...)
-		if err == nil {
-			t.Fatal("file = nil error, want an error")
-		}
 
-		requireMentions(t, err, "severity")
+		requireFailure(t, err, "severity")
 	})
 
 	t.Run("invalid agent", func(t *testing.T) {
@@ -98,11 +92,8 @@ func TestFileRejectsInvalidValues(t *testing.T) {
 		cli.flags.Agent = longLabel
 
 		err := executeCommand(t, newFileCommand(cli), &bytes.Buffer{}, fileArgs...)
-		if err == nil {
-			t.Fatal("file = nil error, want an error")
-		}
 
-		requireMentions(t, err, "agent")
+		requireFailure(t, err, "agent")
 	})
 }
 
@@ -160,9 +151,6 @@ func TestFilingAgentRejectsInvalidFlag(t *testing.T) {
 	cli.flags.Agent = longLabel
 
 	_, err := filingAgent(cli)
-	if err == nil {
-		t.Fatal("filingAgent() = nil error, want an error")
-	}
 
-	requireMentions(t, err, "agent")
+	requireFailure(t, err, "agent")
 }

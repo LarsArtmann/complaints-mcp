@@ -130,8 +130,12 @@ func (h *harness) lines() []string {
 func textOf(result *mcpsdk.CallToolResult) string {
 	GinkgoHelper()
 
-	parts := make([]string, 0, len(result.Content))
-	for _, content := range result.Content {
+	return joinedText(result.Content)
+}
+
+func joinedText(contents []mcpsdk.Content) string {
+	parts := make([]string, 0, len(contents))
+	for _, content := range contents {
 		if text, ok := content.(*mcpsdk.TextContent); ok {
 			parts = append(parts, text.Text)
 		}

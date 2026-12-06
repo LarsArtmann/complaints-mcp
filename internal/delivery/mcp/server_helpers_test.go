@@ -42,14 +42,12 @@ func promptNames(prompts []*mcpsdk.Prompt) []string {
 }
 
 func textOfPrompt(result *mcpsdk.GetPromptResult) string {
-	parts := make([]string, 0, len(result.Messages))
+	contents := make([]mcpsdk.Content, 0, len(result.Messages))
 	for _, message := range result.Messages {
-		if text, ok := message.Content.(*mcpsdk.TextContent); ok {
-			parts = append(parts, text.Text)
-		}
+		contents = append(contents, message.Content)
 	}
 
-	return strings.Join(parts, "\n")
+	return joinedText(contents)
 }
 
 func requiredFields(tool *mcpsdk.Tool) []string {
