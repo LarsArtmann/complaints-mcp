@@ -3,7 +3,6 @@ package delivery
 import (
 	"fmt"
 	"strings"
-	"unicode/utf8"
 
 	"github.com/google/jsonschema-go/jsonschema"
 	mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
@@ -25,9 +24,7 @@ const (
 	maxListedLimit    = service.MaxLimit
 	minimumLimit      = 1
 	maxSummaryProblem = 200
-	maxSummaryTask    = 120
 	summaryDateLayout = "2006-01-02"
-	ellipsis          = "..."
 )
 
 func listComplaintsTool() (*mcpsdk.Tool, error) {
@@ -69,7 +66,7 @@ func fileComplaintTool() (*mcpsdk.Tool, error) {
 func resolveComplaintTool() (*mcpsdk.Tool, error) {
 	schema, err := inputSchemaFor[ResolveComplaintInput](func(properties map[string]*jsonschema.Schema) {
 		properties["id"].MaxLength = new(idLength)
-		properties["status"].Enum = labels([]domain.Status{domain.StatusResolved, domain.StatusRejected})
+		properties["status"].Enum = labels(domain.ClosingStatuses())
 		properties["resolution"].MaxLength = new(domain.MaxResolutionLength)
 		properties["by"].MaxLength = new(domain.MaxLabelLength)
 	})
@@ -168,19 +165,9 @@ func listingText(output ListComplaintsOutput) string {
 			complaint.Project,
 			complaint.Agent,
 			complaint.UpdatedAt.Format(summaryDateLayout),
-			shorten(complaint.Problem, maxSummaryProblem),
+			domain.Shorten(complaint.Problem, maxSummaryProblem),
 		))
 	}
 
 	return strings.Join(lines, "\n")
-}
-
-func shorten(text string, limit int) string {
-	if utf8.RuneCountInString(text) <= limit {
-		return text
-	}
-
-	runes := []rune(text)
-
-	return strings.TrimSpace(string(runes[:limit])) + ellipsis
 }
