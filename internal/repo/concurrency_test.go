@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/larsartmann/complaints-mcp/internal/domain"
+	"github.com/larsartmann/complaints-mcp/internal/domain/domaintest"
 	"github.com/larsartmann/complaints-mcp/internal/repo"
 )
 
@@ -50,9 +51,9 @@ func TestConcurrentStores(t *testing.T) {
 		}
 	}
 
-	store := must[*repo.FileStore](t)(repo.Open(dir, nil))
+	store := domaintest.Must[*repo.FileStore](t)(repo.Open(dir, nil))
 
-	listed := must[[]domain.Complaint](t)(store.List(ctx))
+	listed := domaintest.Must[[]domain.Complaint](t)(store.List(ctx))
 	if len(listed) != workers {
 		t.Fatalf("expected %d complaints, got %d", workers, len(listed))
 	}
@@ -63,7 +64,7 @@ func TestConcurrentUpdatesNoLostUpdate(t *testing.T) {
 
 	ctx := context.Background()
 	dir := t.TempDir()
-	store := must[*repo.FileStore](t)(repo.Open(dir, nil))
+	store := domaintest.Must[*repo.FileStore](t)(repo.Open(dir, nil))
 	complaint := newComplaint(t, 1)
 	putComplaint(t, store, complaint)
 
@@ -103,7 +104,7 @@ func TestConcurrentUpdatesNoLostUpdate(t *testing.T) {
 		}
 	}
 
-	got := must[domain.Complaint](t)(store.Get(ctx, complaint.ID))
+	got := domaintest.Must[domain.Complaint](t)(store.Get(ctx, complaint.ID))
 	if got.Occurrences != workers+1 {
 		t.Fatalf("expected %d occurrences, got %d", workers+1, got.Occurrences)
 	}
@@ -113,7 +114,7 @@ func TestCancelledContext(t *testing.T) {
 	t.Parallel()
 
 	dir := t.TempDir()
-	store := must[*repo.FileStore](t)(repo.Open(dir, nil))
+	store := domaintest.Must[*repo.FileStore](t)(repo.Open(dir, nil))
 	complaint := newComplaint(t, 1)
 
 	ctx, cancel := context.WithCancel(context.Background())

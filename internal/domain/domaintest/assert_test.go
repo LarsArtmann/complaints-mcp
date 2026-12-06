@@ -26,9 +26,9 @@ func TestComplaintDifferences(t *testing.T) {
 
 	later := closedAt().Add(time.Hour)
 
-	otherID := must[domain.ComplaintID](t)(domain.ParseComplaintID(secondUUID))
-	otherProject := must[domain.Project](t)(domain.ParseProject("other/repo"))
-	otherAgent := must[domain.Agent](t)(domain.ParseAgent("claude-code"))
+	otherID := Must[domain.ComplaintID](t)(domain.ParseComplaintID(secondUUID))
+	otherProject := Must[domain.Project](t)(domain.ParseProject("other/repo"))
+	otherAgent := Must[domain.Agent](t)(domain.ParseAgent("claude-code"))
 
 	tests := []struct {
 		name   string
@@ -113,9 +113,9 @@ func fullComplaint(t *testing.T) domain.Complaint {
 	resolvedAt := closedAt()
 
 	return domain.Complaint{
-		ID:          must[domain.ComplaintID](t)(domain.ParseComplaintID(firstUUID)),
-		Project:     must[domain.Project](t)(domain.ParseProject("owner/repo")),
-		Agent:       must[domain.Agent](t)(domain.ParseAgent("crush")),
+		ID:          Must[domain.ComplaintID](t)(domain.ParseComplaintID(firstUUID)),
+		Project:     Must[domain.Project](t)(domain.ParseProject("owner/repo")),
+		Agent:       Must[domain.Agent](t)(domain.ParseAgent("crush")),
 		Task:        "write the release notes",
 		Problem:     "the changelog is missing",
 		Detail:      "section 2 of the changelog",
@@ -129,17 +129,5 @@ func fullComplaint(t *testing.T) domain.Complaint {
 		ResolvedAt:  &resolvedAt,
 		ResolvedBy:  "lars",
 		Resolution:  "fixed the docs",
-	}
-}
-
-func must[T any](t *testing.T) func(value T, err error) T {
-	t.Helper()
-
-	return func(value T, err error) T {
-		if err != nil {
-			t.Fatalf("unexpected error: %v", err)
-		}
-
-		return value
 	}
 }

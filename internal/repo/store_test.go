@@ -24,18 +24,6 @@ type workerResult struct {
 	err    error
 }
 
-func must[T any](t *testing.T) func(T, error) T {
-	t.Helper()
-
-	return func(v T, err error) T {
-		if err != nil {
-			t.Fatalf("unexpected error: %v", err)
-		}
-
-		return v
-	}
-}
-
 func failOn(t *testing.T, err error) {
 	t.Helper()
 
@@ -48,14 +36,14 @@ func newComplaint(t *testing.T, n int) domain.Complaint {
 	t.Helper()
 
 	draft := domain.Draft{
-		Project:  must[domain.Project](t)(domain.ParseProject("owner/repo")),
-		Agent:    must[domain.Agent](t)(domain.ParseAgent("crush")),
+		Project:  domaintest.Must[domain.Project](t)(domain.ParseProject("owner/repo")),
+		Agent:    domaintest.Must[domain.Agent](t)(domain.ParseAgent("crush")),
 		Task:     "t",
 		Problem:  fmt.Sprintf("p %d", n),
 		Severity: domain.SeverityHigh,
 	}
 
-	return must[domain.Complaint](t)(domain.NewComplaint(draft, time.Now()))
+	return domaintest.Must[domain.Complaint](t)(domain.NewComplaint(draft, time.Now()))
 }
 
 func putComplaint(t *testing.T, store *repo.FileStore, complaint domain.Complaint) {
@@ -72,7 +60,7 @@ func putComplaint(t *testing.T, store *repo.FileStore, complaint domain.Complain
 func jsonFiles(t *testing.T, dir string) []string {
 	t.Helper()
 
-	entries := must[[]os.DirEntry](t)(os.ReadDir(dir))
+	entries := domaintest.Must[[]os.DirEntry](t)(os.ReadDir(dir))
 
 	names := make([]string, 0, len(entries))
 
@@ -98,7 +86,7 @@ func TestOpen(t *testing.T) {
 			t.Fatalf("open: %v", err)
 		}
 
-		info := must[os.FileInfo](t)(os.Stat(dir))
+		info := domaintest.Must[os.FileInfo](t)(os.Stat(dir))
 		if !info.IsDir() {
 			t.Fatalf("expected a directory, got mode %v", info.Mode())
 		}
@@ -122,7 +110,7 @@ func TestOpen(t *testing.T) {
 			t.Fatalf("open: %v", err)
 		}
 
-		if info := must[os.FileInfo](t)(os.Stat(dir)); !info.IsDir() {
+		if info := domaintest.Must[os.FileInfo](t)(os.Stat(dir)); !info.IsDir() {
 			t.Fatalf("expected a directory, got mode %v", info.Mode())
 		}
 	})
@@ -158,7 +146,7 @@ func TestUpdatePut(t *testing.T) {
 
 	ctx := context.Background()
 	dir := t.TempDir()
-	store := must[*repo.FileStore](t)(repo.Open(dir, nil))
+	store := domaintest.Must[*repo.FileStore](t)(repo.Open(dir, nil))
 	complaint := newComplaint(t, 1)
 
 	err := store.Update(ctx, func(tx repo.Tx) error {
@@ -170,7 +158,7 @@ func TestUpdatePut(t *testing.T) {
 
 	path := filepath.Join(dir, complaint.ID.String()+".json")
 
-	info := must[os.FileInfo](t)(os.Stat(path))
+	info := domaintest.Must[os.FileInfo](t)(os.Stat(path))
 	if info.IsDir() {
 		t.Fatal("expected a file")
 	}
@@ -179,12 +167,12 @@ func TestUpdatePut(t *testing.T) {
 		t.Fatalf("expected file mode 0o600, got %v", perm)
 	}
 
-	data := must[[]byte](t)(os.ReadFile(path))
+	data := domaintest.Must[[]byte](t)(os.ReadFile(path))
 	if !bytes.HasSuffix(data, []byte("\n")) {
 		t.Fatal("expected the file content to end with a newline")
 	}
 
-	entries := must[[]os.DirEntry](t)(os.ReadDir(dir))
+	entries := domaintest.Must[[]os.DirEntry](t)(os.ReadDir(dir))
 	if len(entries) != 2 {
 		t.Fatalf("expected exactly the complaint file and .lock, got %d entries", len(entries))
 	}
@@ -203,11 +191,11 @@ func TestRoundTrip(t *testing.T) {
 
 	ctx := context.Background()
 	dir := t.TempDir()
-	store := must[*repo.FileStore](t)(repo.Open(dir, nil))
+	store := domaintest.Must[*repo.FileStore](t)(repo.Open(dir, nil))
 
 	draft := domain.Draft{
-		Project:    must[domain.Project](t)(domain.ParseProject("owner/repo")),
-		Agent:      must[domain.Agent](t)(domain.ParseAgent("crush")),
+		Project:    domaintest.Must[domain.Project](t)(domain.ParseProject("owner/repo")),
+		Agent:      domaintest.Must[domain.Agent](t)(domain.ParseAgent("crush")),
 		Task:       "write docs",
 		Problem:    "missing api docs",
 		Detail:     "the endpoint list is empty",
@@ -216,14 +204,14 @@ func TestRoundTrip(t *testing.T) {
 		Severity:   domain.SeverityHigh,
 	}
 
-	complaint := must[domain.Complaint](t)(domain.NewComplaint(draft, time.Now()))
+	complaint := domaintest.Must[domain.Complaint](t)(domain.NewComplaint(draft, time.Now()))
 	putComplaint(t, store, complaint)
 
-	got := must[domain.Complaint](t)(store.Get(ctx, complaint.ID))
+	got := domaintest.Must[domain.Complaint](t)(store.Get(ctx, complaint.ID))
 
 	domaintest.AssertComplaint(t, got, complaint)
 
-	listed := must[[]domain.Complaint](t)(store.List(ctx))
+	listed := domaintest.Must[[]domain.Complaint](t)(store.List(ctx))
 	if len(listed) != 1 {
 		t.Fatalf("expected exactly one complaint, got %d", len(listed))
 	}

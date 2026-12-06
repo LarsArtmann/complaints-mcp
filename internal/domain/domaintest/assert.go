@@ -1,5 +1,5 @@
-// Package domaintest holds helpers that compare domain values in the tests
-// of other packages.
+// Package domaintest holds helpers for the tests of other packages that build
+// and compare domain values.
 package domaintest
 
 import (

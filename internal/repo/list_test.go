@@ -13,6 +13,7 @@ import (
 	"testing"
 
 	"github.com/larsartmann/complaints-mcp/internal/domain"
+	"github.com/larsartmann/complaints-mcp/internal/domain/domaintest"
 	"github.com/larsartmann/complaints-mcp/internal/repo"
 	brandid "github.com/larsartmann/go-branded-id"
 )
@@ -22,7 +23,7 @@ func TestListOrderAndIgnoresForeignFiles(t *testing.T) {
 
 	ctx := context.Background()
 	dir := t.TempDir()
-	store := must[*repo.FileStore](t)(repo.Open(dir, nil))
+	store := domaintest.Must[*repo.FileStore](t)(repo.Open(dir, nil))
 
 	want := make([]string, 0, 3)
 
@@ -36,7 +37,7 @@ func TestListOrderAndIgnoresForeignFiles(t *testing.T) {
 	failOn(t, os.Mkdir(filepath.Join(dir, "sub"), 0o750))
 	failOn(t, os.WriteFile(filepath.Join(dir, "README.md"), []byte("readme"), 0o600))
 
-	listed := must[[]domain.Complaint](t)(store.List(ctx))
+	listed := domaintest.Must[[]domain.Complaint](t)(store.List(ctx))
 	if len(listed) != 3 {
 		t.Fatalf("expected 3 complaints, got %d", len(listed))
 	}
@@ -52,12 +53,12 @@ func TestGetErrors(t *testing.T) {
 	t.Parallel()
 
 	ctx := context.Background()
-	store := must[*repo.FileStore](t)(repo.Open(t.TempDir(), nil))
+	store := domaintest.Must[*repo.FileStore](t)(repo.Open(t.TempDir(), nil))
 
 	t.Run("unknown but valid id is ErrNotFound", func(t *testing.T) {
 		t.Parallel()
 
-		unknown := must[domain.ComplaintID](t)(domain.NewComplaintID())
+		unknown := domaintest.Must[domain.ComplaintID](t)(domain.NewComplaintID())
 
 		_, err := store.Get(ctx, unknown)
 		if !errors.Is(err, repo.ErrNotFound) {
@@ -90,7 +91,7 @@ func TestUpdateRollback(t *testing.T) {
 		t.Parallel()
 
 		dir := t.TempDir()
-		store := must[*repo.FileStore](t)(repo.Open(dir, nil))
+		store := domaintest.Must[*repo.FileStore](t)(repo.Open(dir, nil))
 		complaint := newComplaint(t, 1)
 
 		err := store.Update(ctx, func(tx repo.Tx) error {
@@ -113,7 +114,7 @@ func TestUpdateRollback(t *testing.T) {
 		t.Parallel()
 
 		dir := t.TempDir()
-		store := must[*repo.FileStore](t)(repo.Open(dir, nil))
+		store := domaintest.Must[*repo.FileStore](t)(repo.Open(dir, nil))
 
 		err := store.Update(ctx, func(tx repo.Tx) error {
 			return tx.Put(domain.Complaint{})
@@ -133,11 +134,11 @@ func TestTxReads(t *testing.T) {
 
 	ctx := context.Background()
 	dir := t.TempDir()
-	store := must[*repo.FileStore](t)(repo.Open(dir, nil))
+	store := domaintest.Must[*repo.FileStore](t)(repo.Open(dir, nil))
 	complaint := newComplaint(t, 1)
 	putComplaint(t, store, complaint)
 
-	unknown := must[domain.ComplaintID](t)(domain.NewComplaintID())
+	unknown := domaintest.Must[domain.ComplaintID](t)(domain.NewComplaintID())
 
 	var unknownErr error
 
@@ -181,7 +182,7 @@ func TestListSkipsUnreadableFiles(t *testing.T) {
 
 	var buf bytes.Buffer
 
-	store := must[*repo.FileStore](t)(repo.Open(dir, slog.New(slog.NewTextHandler(&buf, nil))))
+	store := domaintest.Must[*repo.FileStore](t)(repo.Open(dir, slog.New(slog.NewTextHandler(&buf, nil))))
 
 	complaint := newComplaint(t, 1)
 	putComplaint(t, store, complaint)
@@ -189,11 +190,11 @@ func TestListSkipsUnreadableFiles(t *testing.T) {
 	corruptPath := filepath.Join(dir, complaint.ID.String()+".json")
 	failOn(t, os.WriteFile(corruptPath, []byte("{not json"), 0o600))
 
-	misnamed := must[domain.ComplaintID](t)(domain.NewComplaintID())
-	validJSON := must[[]byte](t)(jsonv2.Marshal(complaint))
+	misnamed := domaintest.Must[domain.ComplaintID](t)(domain.NewComplaintID())
+	validJSON := domaintest.Must[[]byte](t)(jsonv2.Marshal(complaint))
 	failOn(t, os.WriteFile(filepath.Join(dir, misnamed.String()+".json"), validJSON, 0o600))
 
-	listed := must[[]domain.Complaint](t)(store.List(ctx))
+	listed := domaintest.Must[[]domain.Complaint](t)(store.List(ctx))
 	if len(listed) != 0 {
 		t.Fatalf("expected no complaints, got %d", len(listed))
 	}
@@ -213,7 +214,7 @@ func TestListSkipsUnreadableFiles(t *testing.T) {
 
 	failOn(t, os.Remove(corruptPath))
 
-	listed = must[[]domain.Complaint](t)(store.List(ctx))
+	listed = domaintest.Must[[]domain.Complaint](t)(store.List(ctx))
 	if len(listed) != 0 {
 		t.Fatalf("expected the misnamed file to be skipped, got %d complaints", len(listed))
 	}
@@ -224,20 +225,20 @@ func TestListToleratesUnknownJSONField(t *testing.T) {
 
 	ctx := context.Background()
 	dir := t.TempDir()
-	store := must[*repo.FileStore](t)(repo.Open(dir, nil))
+	store := domaintest.Must[*repo.FileStore](t)(repo.Open(dir, nil))
 
 	complaint := newComplaint(t, 1)
 	putComplaint(t, store, complaint)
 
-	data := must[[]byte](t)(os.ReadFile(filepath.Join(dir, complaint.ID.String()+".json")))
+	data := domaintest.Must[[]byte](t)(os.ReadFile(filepath.Join(dir, complaint.ID.String()+".json")))
 
 	var fields map[string]jsontext.Value
 	failOn(t, jsonv2.Unmarshal(data, &fields))
 	fields["futureField"] = jsontext.Value("1")
-	mutated := must[[]byte](t)(jsonv2.Marshal(fields))
+	mutated := domaintest.Must[[]byte](t)(jsonv2.Marshal(fields))
 	failOn(t, os.WriteFile(filepath.Join(dir, complaint.ID.String()+".json"), mutated, 0o600))
 
-	listed := must[[]domain.Complaint](t)(store.List(ctx))
+	listed := domaintest.Must[[]domain.Complaint](t)(store.List(ctx))
 	if len(listed) != 1 {
 		t.Fatalf("expected the complaint with the unknown field to load, got %d", len(listed))
 	}
