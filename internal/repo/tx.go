@@ -33,7 +33,7 @@ func (tx *fileTx) List() ([]domain.Complaint, error) {
 func (tx *fileTx) Get(id domain.ComplaintID) (domain.Complaint, error) {
 	complaint, found := tx.byID[id.String()]
 	if !found {
-		return domain.Complaint{}, errors.Wrapf(ErrNotFound, "complaint %s", id)
+		return domain.Complaint{}, missing(id)
 	}
 
 	return complaint, nil

@@ -122,12 +122,7 @@ func newShowCommand(cli *app) *cobra.Command {
 }
 
 func runShow(cmd *cobra.Command, cli *app, rawID string, asJSON bool) error {
-	id, err := domain.ParseComplaintID(rawID)
-	if err != nil {
-		return errors.Wrap(err, "read the complaint id")
-	}
-
-	inbox, err := cli.inbox()
+	id, inbox, err := cli.inboxFor(rawID)
 	if err != nil {
 		return err
 	}
@@ -174,12 +169,7 @@ func newResolveCommand(cli *app) *cobra.Command {
 }
 
 func runResolve(cmd *cobra.Command, cli *app, rawID string, options resolveOptions) error {
-	id, err := domain.ParseComplaintID(rawID)
-	if err != nil {
-		return errors.Wrap(err, "read the complaint id")
-	}
-
-	inbox, err := cli.inbox()
+	id, inbox, err := cli.inboxFor(rawID)
 	if err != nil {
 		return err
 	}

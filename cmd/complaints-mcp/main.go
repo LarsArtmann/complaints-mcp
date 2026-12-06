@@ -132,6 +132,22 @@ func (a *app) inbox() (*service.Service, error) {
 	return service.New(store), nil
 }
 
+// inboxFor reads the complaint id and opens the inbox: the steps every
+// command that acts on one stored complaint starts with.
+func (a *app) inboxFor(rawID string) (domain.ComplaintID, *service.Service, error) {
+	id, err := domain.ParseComplaintID(rawID)
+	if err != nil {
+		return domain.ComplaintID{}, nil, errors.Wrap(err, "read the complaint id")
+	}
+
+	inbox, err := a.inbox()
+	if err != nil {
+		return domain.ComplaintID{}, nil, err
+	}
+
+	return id, inbox, nil
+}
+
 // stdinIsPiped reports whether another program is connected to stdin, which
 // is how MCP clients start the server.
 func stdinIsPiped() bool {

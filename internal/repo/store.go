@@ -30,6 +30,11 @@ const (
 // ErrNotFound reports that no stored complaint has the requested identifier.
 var ErrNotFound = errors.New("complaint not found")
 
+// missing reports that no stored complaint has the given identifier.
+func missing(id domain.ComplaintID) error {
+	return errors.Wrapf(ErrNotFound, "complaint %s", id)
+}
+
 // Tx reads and writes complaints inside one Update call. Reads see the state
 // at the start of the update; writes are buffered until the update succeeds.
 type Tx interface {
@@ -178,7 +183,7 @@ func (s *FileStore) read(id domain.ComplaintID) (domain.Complaint, error) {
 	complaint, err := s.readFile(path)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
-			return domain.Complaint{}, errors.Wrapf(ErrNotFound, "complaint %s", id)
+			return domain.Complaint{}, missing(id)
 		}
 
 		return domain.Complaint{}, err
