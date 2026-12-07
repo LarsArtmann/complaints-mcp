@@ -24,6 +24,12 @@ Verified earlier in the session, on 2026-12-06, on the content of `d194bbb`:
 - BuildFlow's `jscpd` step: 0 exact clones. BuildFlow's coverage step: `internal/domain/domaintest` 94.3% of statements.
 - The `goreleaser/goreleaser-action` contract, read from `action.yml`, `src/main.ts` and `src/context.ts` at the pinned commit `a4f02ab`: without `install-only: true` and without `args` the action fails with `args input required`.
 
+Verified after this report was written, on 2026-12-07 between 02:26 and 02:54 CET:
+
+- The daemon committed this report at 02:26:17 as `c4794ca` (commit time from `git log`). That commit adds this one file (201 lines) on top of `d194bbb`; the code is still the tree of `d194bbb`. `master` is 17 commits ahead of `origin/master` at that point, and every commit after `d194bbb` holds only this report.
+- `docs-gates run` (about 02:28): FAIL on 2 of 10 gates, `freshness` and `audit-all`; the other 8 pass. Both gates name the same 10 items, all open items of section (f) of this report (3, 16, 18, 23, 26, 27, 29, 31, 34, 36). The other 9 reports contribute none. The same command passed at 22:27 on 2026-12-06, before this report existed.
+- `BUILDFLOW_NO_RESULT_CACHE=1 buildflow -s dprint-format` (02:28 and 02:54): exit 0; `dprint-format:detect` checks 33 files and the repair step is skipped.
+
 Not verified, and why:
 
 - The CI fix on GitHub. Nothing is pushed, so run 47634170042 stays the newest run and the fix is unproven.
@@ -40,12 +46,12 @@ Commit pinned: `d194bbb`.
 
 | Item            | State                                                                                            |
 | --------------- | ------------------------------------------------------------------------------------------------ |
-| Branch, HEAD    | `master` at `d194bbb`, 16 commits ahead of `origin/master` (`ffc90ca`); nothing pushed           |
+| Branch, HEAD    | code is at `d194bbb`; later commits hold only this report; 17 ahead at 02:26; unpushed           |
 | CI on GitHub    | newest run 47634170042 failed at "Install GoReleaser"; the fix is committed and unproven         |
 | Build and tests | `go build`, `go vet`, `go test -race`: 8 of 8 packages pass                                      |
 | Lint            | golangci-lint: 0 issues; BuildFlow full run: exit 0 with 62 findings                             |
 | Duplication     | art-dupl at `-t 1`: 0 actionable groups (3 before); BuildFlow art-dupl: 7 warnings in repo tests |
-| Docs            | `AGENTS.md`, `CHANGELOG.md`, `CONTRIBUTING.md` updated; docs-gates passed before this report     |
+| Docs            | `AGENTS.md`, `CHANGELOG.md`, `CONTRIBUTING.md` updated; docs-gates red on 2 gates, see (d) 5     |
 | Release         | `v0.2.2` not tagged; the dry run of `release.yml` was not run                                    |
 | History         | 16 commits titled "chore: auto-commit N changed file(s) (heuristic)"; each builds and vets       |
 
@@ -74,7 +80,7 @@ Commit pinned: `d194bbb`.
 4. **Tests for the new helpers.** `TestLabels`, `TestShorten` (5 cases, including runes and a cut after whitespace), `TestFirstNonBlank` (4 cases), `TestClosingStatuses`, `TestStatusIsClosing` (4 cases), `TestParseClosingStatus` (2 cases), and in `domaintest` a table that mutates each of the 16 fields of a complaint plus the three `resolvedAt` shapes. The JSON round trip of the domain now sets and compares `Detail`, `Suggestion` and `Source`, which the old domain copy of the assertion skipped.
 5. **Dead code removed.** The unused constant `maxSummaryTask` in `internal/delivery/mcp/tools.go`.
 6. **Docs updated.** `AGENTS.md`: the two new files in the structure block, the `domaintest` package, design decisions 8 and 9 (one list of closing states, one copy of the shared helpers), the art-dupl non-fix entries, the `install-only` gotcha under Releases, one step under "Domain changes". `CHANGELOG.md`: two entries under Unreleased. `CONTRIBUTING.md`: two rules. Evidence: `docs-gates run` PASS at 22:27, full BuildFlow run exit 0 at 22:30.
-7. **Gates green locally.** golangci-lint 0 issues; full BuildFlow run exit 0; race tests 8 of 8. Evidence: the three commands in the scope.
+7. **Build, test and lint gates green locally.** golangci-lint 0 issues; full BuildFlow run exit 0; race tests 8 of 8. Evidence: the three commands in the scope. Not green: `docs-gates run`, red on two gates since this report exists, see (d), item 5.
 
 ## b) Partially done
 
@@ -83,7 +89,7 @@ Commit pinned: `d194bbb`.
 3. **Dedup is not gated at the threshold of this session.** The direct scan is clean, but nothing runs it again later. BuildFlow's own art-dupl step keeps 7 warnings in the repo tests (documented non-fix), and 10 test-only groups stay labelled actionable when the test filter is switched off. Remains open: a baseline or a documented command, and a verdict on the repo test setup. Effort: M.
 4. **The `AGENTS.md` non-fix list is not complete.** BuildFlow's full run also prints one `io-surface` finding (`internal/projectdetect/detector.go:71`) and one `lychee` finding (`RELEASE.md:57`); neither is in the list. Both are older than this session. Effort: S.
 5. **The self-review is not a separate artifact.** The brutal-self-review skill wants an HTML file under `docs/reviews/`. The request asked for one status report, so the answers are the section "Self-review" below. Effort: S, if the separate file is wanted.
-6. **Section (f) is not harvested.** You wrote "then wait for instructions", so `TODO_LIST.md` was not touched. See section (g), question 3.
+6. **Section (f) is not harvested, and that turns `docs-gates` red.** You wrote "then wait for instructions", so `TODO_LIST.md` was not touched. Measured at about 02:28: `docs-gates run` fails on `freshness` and `audit-all`; both name the same 10 items of section (f) (3, 16, 18, 23, 26, 27, 29, 31, 34, 36), the other 8 gates pass. Remains open: the harvest, once you allow it. Effort: S. See section (g), question 3.
 
 ## c) Not started
 
@@ -100,12 +106,13 @@ Commit pinned: `d194bbb`.
 
 ## d) Totally fucked up
 
-Nothing lost data, nothing is broken locally. Four things are wrong enough to name:
+Nothing lost data; no build, test or lint is broken. Five things are wrong enough to name:
 
 1. **Remote `master` is red and I cannot turn it green.** Run 47634170042 fails at "Install GoReleaser" (`args input required`). The fix sits in the 16 unpushed commits. Severity: medium. No user is affected, but the release rule "dry run green before a tag" cannot start. Root cause: goreleaser-action v7 runs `goreleaser <args>` itself unless `install-only` is set. Workaround: none without a push.
 2. **Two user-visible changes rode along in a task named "deduplicate".** The error wording for a decision status and the whitespace fallback of `--by`. Severity: low to medium. Both are reversible in minutes. Root cause: I chose one of two diverged behaviors instead of preserving both and asking. Workaround: revert the two lines if you want the old behavior.
 3. **The history of this work carries no intent.** 16 commits titled "chore: auto-commit N changed file(s) (heuristic)". Severity: low. All 16 build and vet, so `git bisect` works, but no commit title, and no `CHANGELOG.md` entry, names the refactor. This report and `AGENTS.md` are the only narrative. Root cause: the auto-commit daemon ran while a multi-file refactor was in progress, and I did not sequence the work around it.
 4. **A clone created while removing clones.** The first version of the `domaintest` tests defined a `must` helper that duplicated the one in the repo tests. Caught by the art-dupl re-run, fixed by exporting `domaintest.Must` and renaming 39 call sites. Severity: low, closed. Root cause: I did not look for an existing helper before writing one.
+5. **`docs-gates run` is red since this report exists.** Severity: low, and deliberate. The gates `freshness` and `audit-all` fail on the same 10 open items of section (f) that no row of `TODO_LIST.md` or `ROADMAP.md` covers (3, 16, 18, 23, 26, 27, 29, 31, 34, 36). The run passed at 22:27 on 2026-12-06, before this report existed. Root cause: I filed 38 next tasks and did not harvest them, because you wrote "then wait for instructions". Workaround: none needed. One harvest (section (f), item 3), or an inline verdict on each of the 10 items, turns both gates green.
 
 Two things look broken and are not: the editor's golangci language server still reports `maxSummaryTask` as unused and `TestNormalizeText` as redeclared. `rg` finds neither at `d194bbb`; the server cache is stale.
 
@@ -197,5 +204,5 @@ Two things look broken and are not: the editor's golangci language server still 
 ## g) Questions
 
 1. **Keep or revert the two behavior changes?** An invalid decision status now reads `must be one of: resolved, rejected`, and a whitespace-only `resolve --by` now falls back to the logged-in user. I searched the tests and the docs for anything that pins the old behavior: nothing pins the old wording, and `TestResolveBlankDeciderFallsBackToUser` covers only an empty `--by`. The MCP tools already treated whitespace as blank. I cannot tell whether the stricter error of the CLI was meant.
-2. **Push the 16 heuristic commits as they are, or squash them first?** I may not push unasked. All 16 build and vet, so pushing them works as is. Squashing rewrites history the daemon created, and I cannot tell which you prefer. The answer decides when CI turns green.
-3. **Should I harvest section (f) into `TODO_LIST.md` now?** You wrote "then wait for instructions", and the list is yours to curate, so I did not touch it. `docs-gates run` after this report was written: see the last line of the scope.
+2. **Push the commits as they are, or squash them first?** I may not push unasked. The 16 code commits up to `d194bbb` all build and vet, so pushing them works as is; the commits after `d194bbb` hold only this report. Squashing rewrites history the daemon created, and I cannot tell which you prefer. The answer decides when CI turns green.
+3. **Should I harvest section (f) into `TODO_LIST.md` now?** You wrote "then wait for instructions", and the list is yours to curate, so I did not touch it. The price is measured: since this report exists, `docs-gates run` fails on `freshness` and `audit-all` with the same 10 unharvested items (3, 16, 18, 23, 26, 27, 29, 31, 34, 36). I can harvest them in one pass; I cannot tell whether you want to curate the list first.
