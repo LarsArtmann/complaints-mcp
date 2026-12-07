@@ -24,11 +24,11 @@ Verified earlier in the session, on 2026-12-06, on the content of `d194bbb`:
 - BuildFlow's `jscpd` step: 0 exact clones. BuildFlow's coverage step: `internal/domain/domaintest` 94.3% of statements.
 - The `goreleaser/goreleaser-action` contract, read from `action.yml`, `src/main.ts` and `src/context.ts` at the pinned commit `a4f02ab`: without `install-only: true` and without `args` the action fails with `args input required`.
 
-Verified after this report was written, on 2026-12-07 between 02:26 and 02:54 CET:
+Verified after this report was written, on 2026-12-07 between 02:26 and 03:27 CET:
 
 - The daemon committed this report at 02:26:17 as `c4794ca` (commit time from `git log`). That commit adds this one file (201 lines) on top of `d194bbb`; the code is still the tree of `d194bbb`. `master` is 17 commits ahead of `origin/master` at that point, and every commit after `d194bbb` holds only this report.
-- `docs-gates run` (about 02:28): FAIL on 2 of 10 gates, `freshness` and `audit-all`; the other 8 pass. Both gates name the same 10 items, all open items of section (f) of this report (3, 16, 18, 23, 26, 27, 29, 31, 34, 36). The other 9 reports contribute none. The same command passed at 22:27 on 2026-12-06, before this report existed.
-- `BUILDFLOW_NO_RESULT_CACHE=1 buildflow -s dprint-format` (02:28 and 02:54): exit 0; `dprint-format:detect` checks 33 files and the repair step is skipped.
+- `docs-gates run` (about 02:28, and again at 03:27 after the last content edit of this file): FAIL on 2 of 10 gates, `freshness` and `audit-all`; the other 8 pass. Both gates name the same 10 items, all open items of section (f) of this report (3, 16, 18, 23, 26, 27, 29, 31, 34, 36). The other 9 reports contribute none. The same command passed at 22:27 on 2026-12-06, before this report existed.
+- `BUILDFLOW_NO_RESULT_CACHE=1 buildflow -s dprint-format` (02:28, 02:54 and 03:27): exit 0; `dprint-format:detect` checks 33 files and the repair step is skipped.
 
 Not verified, and why:
 
