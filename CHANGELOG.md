@@ -6,22 +6,17 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
-- Shell completion for the CLI: `complaints-mcp completion bash|zsh|fish|powershell`; `list --project` completes the stored project labels, `show` and `resolve` complete stored ids, `--status` and `--severity` complete their values.
-- `docs/AGENT_SNIPPET.md`, a snippet for a project's `AGENTS.md` that tells agents when and how to file.
-- `RELEASE.md`, the release checklist with the manual fallback.
-- Release dry run: `workflow_dispatch` on the release workflow with a `dry_run` input (snapshot: build, SBOM and sign, publish nothing).
-- `goreleaser check` in CI and `.github/CODEOWNERS`.
+- Shell completion of what is stored: `--project` on `list` and `file` completes the stored project labels, `show` completes the ids of the newest 100 stored complaints and `resolve` the open ones among them, and `--status` and `--severity` offer their values (`resolve --status` only `resolved` and `rejected`). `complaints-mcp --help` now mentions `complaints-mcp completion bash|zsh|fish|powershell`, whose `-h` prints the line that enables it in a shell.
 
 ### Changed
 
-- Archive names lose the stray underscore: `complaints-mcp_0.2.2_Linux_x86_64.tar.gz` instead of `complaints-mcp_.0.2.1_Linux_x86_64.tar.gz`.
-- The release footer carries the `cosign verify-blob` and `sha256sum` commands.
 - A decision status other than `resolved` or `rejected` is reported as `must be one of: resolved, rejected`, the wording the status and severity rules already use.
-- `resolve --by` with only whitespace falls back to the logged-in user, as an empty `--by` does.
+- The release notes carry the `go install` command and the `cosign verify-blob` and `sha256sum` commands that verify a download.
 
 ### Fixed
 
-- `CONTRIBUTING.md` described nothing; it now documents the commands, rules and release path of this repository.
+- Archive names lose the stray underscore of v0.2.1: `complaints-mcp_0.2.2_Linux_x86_64.tar.gz` instead of `complaints-mcp_.0.2.1_Linux_x86_64.tar.gz`.
+- `resolve --by` with only whitespace falls back to the logged-in user, as an empty `--by` does.
 
 ## [0.2.1] - 2026-12-05
 
